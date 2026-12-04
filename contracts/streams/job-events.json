@@ -1,0 +1,9 @@
+[
+  { "type": "status", "status": "running", "progress": "正在初始化", "schemaVersion": 1 },
+  { "type": "reasoning.delta", "delta": "规划报告结构", "schemaVersion": 1 },
+  { "type": "tool.call.started", "toolCallId": "job-tool-1", "name": "web_search", "agentId": "main", "args": { "query": "企业动态" }, "schemaVersion": 1 },
+  { "type": "tool.result", "toolCallId": "job-tool-1", "name": "web_search", "agentId": "main", "ok": false, "error": "timeout", "schemaVersion": 1 },
+  { "type": "provider.retry", "reason": "rate_limited", "message": "当前请求过于频繁", "fromSourceIdx": 0, "toSourceIdx": 1, "schemaVersion": 1 },
+  { "type": "content.delta", "delta": "报告正文", "schemaVersion": 1 },
+  { "type": "done", "status": "degraded_done", "shareToken": "abc", "schemaVersion": 1 }
+]

@@ -1,0 +1,253 @@
+/* =========================================================================
+   Animations & micro-interactions
+   ========================================================================= */
+
+/* ---------- Reusable keyframes ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-left {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fade-right {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes pop-in {
+  0%   { opacity: 0; transform: scale(0.92) translateY(4px); }
+  60%  { opacity: 1; transform: scale(1.02) translateY(0); }
+  100% { transform: scale(1); }
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes glow-soft {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
+  50%      { box-shadow: 0 0 0 4px var(--accent-soft); }
+}
+@keyframes spin-soft {
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer-bg {
+  0%   { background-position: -120% 0; }
+  100% { background-position: 220% 0; }
+}
+
+/* =========================================================================
+   1. Page / route transitions
+   ========================================================================= */
+.app-main > * {
+  animation: fade-up var(--dur-base) var(--ease-out);
+  animation-fill-mode: both;
+}
+.app-main > .chat-app {
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+
+/* =========================================================================
+   2. Sidebar (rail + chat sidebar)
+   ========================================================================= */
+.rail-btn-icon { transition: transform var(--dur-base) var(--ease-spring); }
+.rail-btn:hover .rail-btn-icon { transform: scale(1.08); }
+.rail-btn:active .rail-btn-icon { transform: scale(0.94); }
+
+.rail-active-bar { animation: bar-grow var(--dur-base) var(--ease-spring); transform-origin: top; }
+
+.chat-sidebar { transition: width var(--dur-base) var(--ease-out); }
+.session-item {
+  animation: fade-left var(--dur-base) var(--ease-out) backwards;
+}
+/* stagger sessions inside each group */
+.session-group .session-item:nth-child(2)  { animation-delay: 30ms; }
+.session-group .session-item:nth-child(3)  { animation-delay: 60ms; }
+.session-group .session-item:nth-child(4)  { animation-delay: 90ms; }
+.session-group .session-item:nth-child(5)  { animation-delay: 120ms; }
+.session-group .session-item:nth-child(6)  { animation-delay: 150ms; }
+
+.session-group-label { animation: fade-up 200ms var(--ease-out) backwards; }
+.session-group:nth-child(2) .session-group-label { animation-delay: 60ms; }
+.session-group:nth-child(3) .session-group-label { animation-delay: 120ms; }
+
+/* =========================================================================
+   3. Messages
+   ========================================================================= */
+.msg {
+  animation: fade-up 320ms var(--ease-out) backwards;
+}
+.msg.msg-user { animation-name: fade-left; }
+.msg.msg-assistant .msg-thinking,
+.msg.msg-assistant .tool-timeline,
+.msg.msg-assistant .msg-content,
+.msg.msg-assistant .msg-foot {
+  animation: fade-up 280ms var(--ease-out) backwards;
+}
+.msg.msg-assistant .tool-timeline { animation-delay: 40ms; }
+.msg.msg-assistant .msg-content   { animation-delay: 80ms; }
+.msg.msg-assistant .msg-foot      { animation-delay: 140ms; }
+
+/* =========================================================================
+   4. Tools — running pulse + soft glow
+   ========================================================================= */
+.tool-card.running,
+.tool-row.running,
+[data-tool-status="running"] {
+  position: relative;
+}
+.tool-card.running::before,
+.tool-row.running::before,
+[data-tool-status="running"]::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid var(--accent-soft);
+  animation: glow-soft 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* spin existing loader icons */
+.lucide-loader,
+.icon-spin { animation: spin-soft 1.2s linear infinite; transform-origin: center; }
+
+/* =========================================================================
+   5. Buttons — press scale + hover lift
+   ========================================================================= */
+button, .btn {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+button:active:not(:disabled), .btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -8px var(--accent-glow);
+}
+.chat-send-btn:hover:not(:disabled) {
+  transform: translateY(-2px) rotate(-2deg);
+}
+
+/* template / option cards */
+.template-btn, .chat-empty-prompt, .history-card, .chat-empty-card,
+.kb-card, .skill-row {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.template-btn:hover, .chat-empty-prompt:hover {
+  transform: translateY(-2px);
+}
+.template-btn:active { transform: translateY(0); }
+
+/* =========================================================================
+   6. Menus / popovers — scale + fade
+   ========================================================================= */
+.composer-menu, .user-menu, .menu, .popover, .skill-menu, .model-menu, .kb-menu {
+  animation: pop-in 220ms var(--ease-spring);
+  transform-origin: top left;
+}
+.user-menu, .rail-user-menu {
+  transform-origin: bottom left;
+}
+
+/* =========================================================================
+   7. Notifications — stagger slide in
+   ========================================================================= */
+.notif-popover { transform-origin: bottom left; }
+.notif-item {
+  animation: fade-up 240ms var(--ease-out) backwards;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.notif-item:nth-child(1) { animation-delay: 30ms; }
+.notif-item:nth-child(2) { animation-delay: 60ms; }
+.notif-item:nth-child(3) { animation-delay: 90ms; }
+.notif-item:nth-child(4) { animation-delay: 120ms; }
+.notif-item:nth-child(5) { animation-delay: 150ms; }
+.notif-item:nth-child(6) { animation-delay: 180ms; }
+
+/* =========================================================================
+   8. Tabs — animated underline
+   ========================================================================= */
+.result-tabs, .filter-tabs { position: relative; }
+
+.result-tab, .filter-tab {
+  position: relative;
+  overflow: visible;
+}
+.result-tab::after, .filter-tab::after {
+  content: '';
+  position: absolute;
+  left: 12px; right: 12px; bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.result-tab.active::after, .filter-tab.active::after {
+  transform: scaleX(1);
+}
+
+/* =========================================================================
+   9. Modal — spring entry already covered; add focus-pop on input
+   ========================================================================= */
+.modal { animation: pop-in 280ms var(--ease-spring) !important; }
+.modal-overlay { animation: fade-in 180ms var(--ease-out); }
+
+/* =========================================================================
+   10. Lists — generic stagger helper
+   ========================================================================= */
+.stagger > * {
+  animation: fade-up 280ms var(--ease-out) backwards;
+}
+.stagger > *:nth-child(1)  { animation-delay: 30ms; }
+.stagger > *:nth-child(2)  { animation-delay: 60ms; }
+.stagger > *:nth-child(3)  { animation-delay: 90ms; }
+.stagger > *:nth-child(4)  { animation-delay: 120ms; }
+.stagger > *:nth-child(5)  { animation-delay: 150ms; }
+.stagger > *:nth-child(6)  { animation-delay: 180ms; }
+.stagger > *:nth-child(7)  { animation-delay: 210ms; }
+.stagger > *:nth-child(8)  { animation-delay: 240ms; }
+
+/* =========================================================================
+   11. Skeleton shimmer (loading)
+   ========================================================================= */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface) 0%,
+    var(--bg-raised) 50%,
+    var(--bg-surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-bg 1.6s linear infinite;
+}
+
+/* =========================================================================
+   12. Reduce motion
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

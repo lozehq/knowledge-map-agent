@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【请在此填写报告标题】</title>
+    
+    <!-- R3++ (2026-04-27): 字体本地化 — Google Fonts 国内 30+s 卡顿,改用 backend /static/fonts/ 自托管。
+         iframe srcdoc baseURL 是 about:srcdoc, 不能解析相对/根路径, 用 __FONT_BASE__ 占位符,
+         由 ResultView/ShareView 在塞进 srcdoc 前替换为 ${window.location.origin}/static/fonts。
+         d3/html2canvas/jspdf 暂保持 Cloudflare CDN(国内一般可达,失败也只影响图谱不影响样式)。 -->
+    <style>
+        @font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url(__FONT_BASE__/inter-400.woff2) format('woff2')}
+        @font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url(__FONT_BASE__/inter-500.woff2) format('woff2')}
+        @font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url(__FONT_BASE__/inter-600.woff2) format('woff2')}
+        @font-face{font-family:'Noto Sans SC';font-weight:300;font-style:normal;font-display:swap;src:url(__FONT_BASE__/noto-sans-sc-300.woff2) format('woff2')}
+        @font-face{font-family:'Noto Sans SC';font-weight:400;font-style:normal;font-display:swap;src:url(__FONT_BASE__/noto-sans-sc-400.woff2) format('woff2')}
+        @font-face{font-family:'Noto Sans SC';font-weight:500;font-style:normal;font-display:swap;src:url(__FONT_BASE__/noto-sans-sc-500.woff2) format('woff2')}
+        @font-face{font-family:'Noto Sans SC';font-weight:700;font-style:normal;font-display:swap;src:url(__FONT_BASE__/noto-sans-sc-700.woff2) format('woff2')}
+        @font-face{font-family:'Noto Sans SC';font-weight:900;font-style:normal;font-display:swap;src:url(__FONT_BASE__/noto-sans-sc-900.woff2) format('woff2')}
+    </style>
+
+    <!-- 可视化库 (2026-05-07 自托管: 之前从 d3js.org / cdnjs.cloudflare.com 加载,
+         国内运营商常年不稳定 → d3 没加载 → initGraph 第一行就 throw → 三张图集体空白.
+         __VENDOR_BASE__ 占位符由 sanitizeResultHtmlForFrame 替换为 ${origin}/static/vendor,
+         backend/static/vendor/* 由 FastAPI StaticFiles 直接 serve, 跟自托管字体同样思路. -->
+    <script src="__VENDOR_BASE__/d3.v7.min.js"></script>
+    <script src="__VENDOR_BASE__/html2canvas.min.js"></script>
+    <script src="__VENDOR_BASE__/jspdf.umd.min.js"></script>
+
+    <style>
+        /* ==================== 配色变量区 ==================== */
+        :root {
+            --primary: #615CED;
+            --primary-dark: #4338CA;
+            --primary-light: #EEF2FF;
+            --accent: #0EA5E9;
+            --accent-soft: #E0F2FE;
+            --success: #10B981;
+            --warning: #F59E0B;
+            
+            --bg-body: #F9FAFB;
+            --bg-card: #FFFFFF;
+            --bg-hero: #FFFFFF;
+            --bg-hero-end: #F5F7FA;
+            --text-main: #111827;
+            --text-secondary: #4B5563;
+            --text-light: #9CA3AF;
+            --border: #E5E7EB;
+            --graph-bg: #FFFFFF;
+            --cloud-bg: #FFFFFF;
+            --cloud-size1-bg: #F3F4F6;
+            --cloud-size1-color: var(--text-secondary);
+            --stat-bg: rgba(255, 255, 255, 0.8);
+            --legend-bg: rgba(255, 255, 255, 0.95);
+            --hero-glow: rgba(97, 92, 237, 0.08);
+            --body-glow1: rgba(97, 92, 237, 0.03);
+            --body-glow2: rgba(14, 165, 233, 0.03);
+            --link-color: #E5E7EB;
+            --tree-link-color: #E5E7EB;
+            --node-text-color: #111827;
+            --tree-text-color: #4B5563;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-glow: 0 0 20px rgba(97, 92, 237, 0.15);
+            
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        /* ==================== 夜间模式 ==================== */
+        [data-theme="dark"] {
+            --bg-body: #0F1117;
+            --bg-card: #1A1D2B;
+            --bg-hero: #13151F;
+            --bg-hero-end: #0F1117;
+            --text-main: #E5E7EB;
+            --text-secondary: #9CA3AF;
+            --text-light: #6B7280;
+            --border: #2D3348;
+            --graph-bg: #1A1D2B;
+            --cloud-bg: #1A1D2B;
+            --cloud-size1-bg: #252838;
+            --cloud-size1-color: #9CA3AF;
+            --stat-bg: rgba(26, 29, 43, 0.85);
+            --legend-bg: rgba(26, 29, 43, 0.95);
+            --hero-glow: rgba(97, 92, 237, 0.12);
+            --body-glow1: rgba(97, 92, 237, 0.05);
+            --body-glow2: rgba(14, 165, 233, 0.05);
+            --primary-light: #252550;
+            --accent-soft: #0C2D3F;
+            --link-color: #2D3348;
+            --tree-link-color: #2D3348;
+            --node-text-color: #E5E7EB;
+            --tree-text-color: #9CA3AF;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 20px rgba(97, 92, 237, 0.25);
+        }
+
+        [data-theme="dark"] .hero-title h1 {
+            background: linear-gradient(135deg, #E5E7EB 0%, #A5B4FC 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="dark"] .tag-primary { background: #252550; color: #A5B4FC; }
+        [data-theme="dark"] .tag-accent { background: #0C2D3F; color: #67E8F9; }
+        [data-theme="dark"] .tag-warning { background: #3D2E0A; color: #FCD34D; }
+
+        [data-theme="dark"] .cloud-size-1 { background: var(--cloud-size1-bg); color: var(--cloud-size1-color); }
+        [data-theme="dark"] .cloud-size-2 { background: #252550; color: #A5B4FC; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, var(--body-glow1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, var(--body-glow2) 0%, transparent 20%);
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.025em; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+        .section-header {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            padding: 32px;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+            border-color: var(--primary-light);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .tag-primary { background: var(--primary-light); color: var(--primary); }
+        .tag-accent { background: var(--accent-soft); color: var(--accent); }
+        .tag-warning { background: #FFFBEB; color: var(--warning); }
+
+        /* Hero Section */
+        .hero {
+            background-color: var(--bg-hero);
+            background-image: linear-gradient(135deg, var(--bg-hero) 0%, var(--bg-hero-end) 100%);
+            padding: 80px 0 60px;
+            margin-bottom: 40px;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.4s ease;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, var(--hero-glow) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-title h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--text-main) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-title .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-bottom: 32px;
+            max-width: 90%;
+            border-left: 4px solid var(--accent);
+            padding-left: 20px;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .stat-box {
+            background: var(--stat-bg);
+            backdrop-filter: blur(12px);
+            padding: 24px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            line-height: 1;
+            margin-bottom: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* 主题切换按钮 */
+        .theme-toggle {
+            position: fixed;
+            bottom: 40px;
+            right: 200px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-4px) rotate(15deg);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-toggle svg {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.5s ease, opacity 0.3s ease;
+        }
+
+        .theme-toggle .icon-sun { display: none; color: #FCD34D; }
+        .theme-toggle .icon-moon { display: block; color: #6366F1; }
+
+        [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+        [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+        /* 导出按钮 */
+        .export-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: var(--text-main);
+            color: var(--bg-body);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 100px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1rem;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            background: var(--primary);
+            color: white;
+        }
+
+        .export-btn:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        /* 图谱容器 */
+        #graph-container, #tree-container {
+            width: 100%;
+            background: var(--graph-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border);
+            transition: background 0.3s;
+        }
+
+        #graph-container { height: 600px; }
+        #tree-container { min-height: 800px; overflow: auto; }
+
+        .graph-legend {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: var(--legend-bg);
+            backdrop-filter: blur(8px);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            z-index: 10;
+            box-shadow: var(--shadow-md);
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text-secondary); }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+        /* 政策卡片网格 */
+        .policy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+        }
+
+        .policy-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .policy-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .policy-header {
+            padding: 20px 24px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        .policy-header.file-1 { background: linear-gradient(135deg, #D97706, #F59E0B); }
+        .policy-header.file-2 { background: linear-gradient(135deg, #059669, #10B981); }
+        .policy-header.file-3 { background: linear-gradient(135deg, #7C3AED, #DB2777); }
+        .policy-header.file-4 { background: linear-gradient(135deg, #4F46E5, #7C3AED); }
+        .policy-header.file-5 { background: linear-gradient(135deg, #2563EB, #0EA5E9); }
+
+        .policy-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .policy-body { padding: 24px; flex-grow: 1; }
+
+        .policy-row {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px dashed var(--border);
+        }
+        .policy-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        .policy-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .policy-value {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            color: var(--primary);
+            font-weight: 700;
+            background: var(--primary-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* 工作流 */
+        .workflow-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 24px 0;
+            scrollbar-width: none;
+        }
+        .workflow-container::-webkit-scrollbar { display: none; }
+
+        .workflow-step {
+            flex: 1;
+            min-width: 200px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+        }
+
+        .workflow-step:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-body);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .workflow-step:last-child .step-number {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step-content h4 { color: var(--text-main); margin-bottom: 8px; font-size: 1.05rem; }
+        .step-content p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+
+        .workflow-arrow {
+            flex: 0 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--border);
+            font-size: 24px;
+        }
+
+        /* 词云 */
+        .cloud-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            padding: 32px;
+            background: var(--cloud-bg);
+            border-radius: var(--radius);
+            min-height: 300px;
+            align-content: center;
+            border: 1px solid var(--border);
+            transition: background 0.3s;
+        }
+
+        .cloud-item {
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-weight: 600;
+            cursor: default;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .cloud-item:hover {
+            transform: scale(1.15) translateY(-4px);
+            z-index: 10;
+            box-shadow: 0 10px 15px rgba(97, 92, 237, 0.2);
+        }
+
+        .cloud-size-1 { font-size: 0.9rem; background: #F3F4F6; color: var(--text-secondary); }
+        .cloud-size-2 { font-size: 1.1rem; background: var(--primary-light); color: var(--primary); }
+        .cloud-size-3 { font-size: 1.3rem; background: var(--primary); color: white; }
+        .cloud-size-4 { font-size: 1.6rem; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; font-weight: 800; }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .hero-content { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+            .hero-title .subtitle { margin: 0 auto 32px; border-left: none; border-bottom: 4px solid var(--accent); padding-bottom: 10px; padding-left: 0; }
+            .hero-stats { max-width: 600px; margin: 0 auto; }
+            .workflow-container { flex-direction: column; }
+            .workflow-arrow { transform: rotate(90deg); margin: 10px 0; }
+            .theme-toggle { bottom: 100px; right: 24px; }
+            .export-btn { bottom: 40px; right: 24px; padding: 14px 24px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主题切换按钮 -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="切换白天/夜间模式">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+    </button>
+
+    <!-- 导出按钮 -->
+    <button class="export-btn" id="exportBtn" onclick="exportReport()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        导出完整报告
+    </button>
+
+    <!-- 1. Hero 区域 -->
+    <header class="hero" id="report-hero">
+        <div class="container hero-content">
+            <div class="hero-title">
+                <h1>【请在此填写报告主标题】<br>【副标题可选】</h1>
+                <p class="subtitle">【请在此填写报告摘要或副标题，说明分析对象和范围】</p>
+                <div style="margin-top: 24px;">
+                    <span class="tag tag-primary">【标签 1-核心主题】</span>
+                    <span class="tag tag-accent">【标签 2-工具方法】</span>
+                    <span class="tag tag-warning">【标签 3-重点关注】</span>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <span class="stat-value">【数值 1】</span>
+                    <span class="stat-label">【指标名称 1】</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value">【数值 2】</span>
+                    <span class="stat-label">【指标名称 2】</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value">【数值 3】</span>
+                    <span class="stat-label">【指标名称 3】</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value">【数值 4】</span>
+                    <span class="stat-label">【指标名称 4】</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" id="report-content">
+        
+        <!-- 2. 详细信息卡片网格 -->
+        <section>
+            <div class="section-header">
+                <div class="section-title">核心要素全览</div>
+            </div>
+            <div class="policy-grid">
+                <div class="policy-card">
+                    <div class="policy-header file-1">
+                        <span>【文件/项目名称 1】</span>
+                        <span class="policy-badge">【分类标签】</span>
+                    </div>
+                    <div class="policy-body">
+                        <div class="policy-row">
+                            <span class="policy-label">【字段名 1-如：实施期限】</span>
+                            <span class="policy-value">【字段值 1-可含<span class="highlight">高亮数字</span>】</span>
+                        </div>
+                        <div class="policy-row">
+                            <span class="policy-label">【字段名 2-如：贴息标准】</span>
+                            <span class="policy-value">【字段值 2】</span>
+                        </div>
+                        <div class="policy-row">
+                            <span class="policy-label">【字段名 3-如：支持上限】</span>
+                            <span class="policy-value">【字段值 3】</span>
+                        </div>
+                        <div class="policy-row">
+                            <span class="policy-label">【字段名 4-如：覆盖范围】</span>
+                            <span class="policy-value">【字段值 4】</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 知识图谱 -->
+        <section>
+            <div class="section-header">
+                <div class="section-title">知识关系图谱</div>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">支持拖拽与缩放</div>
+            </div>
+            <div class="card" style="padding: 0; overflow: hidden; position: relative; height: 600px;">
+                <div class="graph-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#615CED"></div>【图例 1-核心层】</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#2563EB"></div>【图例 2-分类层】</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#0EA5E9"></div>【图例 3-细分层】</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#10B981"></div>【图例 4-指标层】</div>
+                </div>
+                <div id="graph-container"></div>
+            </div>
+        </section>
+
+        <!-- 4. 树状图 -->
+        <section>
+            <div class="section-header">
+                <div class="section-title">逻辑深度树状图</div>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">点击节点可折叠/展开</div>
+            </div>
+            <div class="card" style="padding: 0;">
+                <div id="tree-container"></div>
+            </div>
+        </section>
+
+        <!-- 5. 工作流 -->
+        <section>
+            <div class="section-header">
+                <div class="section-title">解题思路工作流</div>
+            </div>
+            <div class="workflow-container">
+                <div class="workflow-step">
+                    <div class="step-number">A</div>
+                    <div class="step-content">
+                        <h4>【步骤名称 A】</h4>
+                        <p>【步骤描述内容，15-30 字】</p>
+                    </div>
+                </div>
+                <div class="workflow-arrow">➜</div>
+                <div class="workflow-step">
+                    <div class="step-number">B</div>
+                    <div class="step-content">
+                        <h4>【步骤名称 B】</h4>
+                        <p>【步骤描述内容】</p>
+                    </div>
+                </div>
+                <div class="workflow-arrow">➜</div>
+                <div class="workflow-step">
+                    <div class="step-number">C</div>
+                    <div class="step-content">
+                        <h4>【步骤名称 C】</h4>
+                        <p>【步骤描述内容】</p>
+                    </div>
+                </div>
+                <div class="workflow-arrow">➜</div>
+                <div class="workflow-step">
+                    <div class="step-number">D</div>
+                    <div class="step-content">
+                        <h4>【步骤名称 D】</h4>
+                        <p>【步骤描述内容】</p>
+                    </div>
+                </div>
+                <div class="workflow-arrow">➜</div>
+                <div class="workflow-step">
+                    <div class="step-number">E</div>
+                    <div class="step-content">
+                        <h4>【步骤名称 E】</h4>
+                        <p>【步骤描述内容】</p>
+                    </div>
+                </div>
+                <div class="workflow-arrow">➜</div>
+                <div class="workflow-step" style="border-color: var(--primary); background: var(--primary-light);">
+                    <div class="step-number" style="background: var(--primary); color: white;">F</div>
+                    <div class="step-content">
+                        <h4>【最终步骤名称】</h4>
+                        <p>【最终步骤描述，突出成果/目标】</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 词云 -->
+        <section>
+            <div class="section-header">
+                <div class="section-title">核心概念词云</div>
+            </div>
+            <div class="card" style="padding: 0;">
+                <div class="cloud-container" id="word-cloud"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ==================== 数据配置区 ====================
+        const graphData = {
+            nodes: [
+                { id: "Core", group: 1, label: "【核心主题名称】" },
+                { id: "Node1", group: 2, label: "【分类节点 1 名称】" },
+                { id: "Node2", group: 2, label: "【分类节点 2 名称】" },
+                { id: "Node3", group: 2, label: "【分类节点 3 名称】" },
+                { id: "Node4", group: 3, label: "【细分节点 1 名称】" },
+                { id: "Node5", group: 3, label: "【细分节点 2 名称】" },
+                { id: "Node6", group: 4, label: "【指标节点 1 名称】" },
+                { id: "Node7", group: 4, label: "【指标节点 2 名称】" },
+            ],
+            links: [
+                { source: "Core", target: "Node1" },
+                { source: "Core", target: "Node2" },
+                { source: "Core", target: "Node3" },
+                { source: "Node1", target: "Node4" },
+                { source: "Node2", target: "Node5" },
+                { source: "Node1", target: "Node6" },
+                { source: "Node2", target: "Node7" },
+            ]
+        };
+
+        const treeData = {
+            name: "【根节点名称 - 概括全文核心】",
+            children: [
+                {
+                    name: "【一级分支 1-如：📊 表面现象】",
+                    children: [
+                        { name: "【二级节点 1-1-具体描述】" },
+                        { name: "【二级节点 1-2-具体描述】" },
+                        { name: "【二级节点 1-3-具体描述】" }
+                    ]
+                },
+                {
+                    name: "【一级分支 2-如：🔗 因果分析】",
+                    children: [
+                        { name: "【二级节点 2-1-具体描述】" },
+                        { name: "【二级节点 2-2-具体描述】" },
+                        { name: "【二级节点 2-3-具体描述】" }
+                    ]
+                },
+                {
+                    name: "【一级分支 3-如：⚙️ 机制设计】",
+                    children: [
+                        { name: "【二级节点 3-1-具体描述】" },
+                        { name: "【二级节点 3-2-具体描述】" },
+                        { name: "【二级节点 3-3-具体描述】" }
+                    ]
+                },
+                {
+                    name: "【一级分支 4-如：🎯 深层本质】",
+                    children: [
+                        { name: "【二级节点 4-1-具体描述】" },
+                        { name: "【二级节点 4-2-具体描述】" }
+                    ]
+                },
+                {
+                    name: "【一级分支 5-如：⚠️ 批判思考】",
+                    children: [
+                        { name: "【二级节点 5-1-具体描述】" },
+                        { name: "【二级节点 5-2-具体描述】" },
+                        { name: "【二级节点 5-3-具体描述】" }
+                    ]
+                }
+            ]
+        };
+
+        const cloudWords = [
+            { text: "【核心词 1】", size: 4 },
+            { text: "【核心词 2】", size: 4 },
+            { text: "【重要词 1】", size: 3 },
+            { text: "【重要词 2】", size: 3 },
+            { text: "【重要词 3】", size: 3 },
+            { text: "【次要词 1】", size: 2 },
+            { text: "【次要词 2】", size: 2 },
+            { text: "【次要词 3】", size: 2 },
+            { text: "【次要词 4】", size: 2 },
+            { text: "【补充词 1】", size: 1 },
+            { text: "【补充词 2】", size: 1 },
+            { text: "【补充词 3】", size: 1 },
+            { text: "【补充词 4】", size: 1 },
+        ];
+
+        // ==================== 主题切换 ====================
+        // P1 fix per 2026-04-26 audit: 这个模板被 ResultView 在 sandbox="allow-scripts allow-popups"
+        // (没 allow-same-origin) 的 iframe 里渲染. 此时 localStorage 访问会抛 SecurityError,
+        // 如果不 try/catch 包起来, **整个 <script> 块从此处停止执行**, 导致后面的
+        // initGraph / initTree / initWordCloud 全部不跑, 三个 D3 图集体空白. 加 allow-same-origin
+        // 不行, 那会让 LLM 生成的 HTML 拿到父页面 token / cookies. 正确做法是模板自己容错.
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) { /* sandboxed iframe — 主题不持久化, 当前会话仍切得动 */ }
+        }
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            safeStorageSet('report-theme', next);
+
+            // 重新渲染图谱和树状图以适配颜色
+            updateGraphColors();
+            updateTreeColors();
+        }
+
+        function updateGraphColors() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            d3.select("#graph-container").selectAll("line")
+                .attr("stroke", isDark ? "#2D3348" : "#E5E7EB");
+            d3.select("#graph-container").selectAll("text")
+                .attr("fill", isDark ? "#E5E7EB" : "#111827");
+        }
+
+        function updateTreeColors() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            d3.select("#tree-container").selectAll("path.tree-link")
+                .style("stroke", isDark ? "#2D3348" : "#E5E7EB");
+            d3.select("#tree-container").selectAll("g.tree-node text")
+                .style("fill", isDark ? "#9CA3AF" : "#4B5563");
+        }
+
+        // 初始化主题 — 走 safeStorageGet, sandbox 内即使抛 SecurityError 也只是 saved=null
+        (function() {
+            const saved = safeStorageGet('report-theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+
+        // ==================== 可视化逻辑 ====================
+        function initGraph() {
+            const container = document.getElementById('graph-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            const svg = d3.select("#graph-container").append("svg")
+                .attr("width", width)
+                .attr("height", height)
+                .call(d3.zoom().on("zoom", (event) => {
+                    g.attr("transform", event.transform);
+                }));
+
+            const g = svg.append("g");
+
+            const simulation = d3.forceSimulation(graphData.nodes)
+                .force("link", d3.forceLink(graphData.links).id(d => d.id).distance(120))
+                .force("charge", d3.forceManyBody().strength(-400))
+                .force("center", d3.forceCenter(width / 2, height / 2))
+                .force("collide", d3.forceCollide(30));
+
+            const link = g.append("g")
+                .selectAll("line")
+                .data(graphData.links)
+                .join("line")
+                .attr("stroke", isDark ? "#2D3348" : "#E5E7EB")
+                .attr("stroke-width", 1.5);
+
+            const node = g.append("g")
+                .selectAll("g")
+                .data(graphData.nodes)
+                .join("g")
+                .call(d3.drag()
+                    .on("start", dragstarted)
+                    .on("drag", dragged)
+                    .on("end", dragended));
+
+            const colorScale = d3.scaleOrdinal()
+                .domain([1, 2, 3, 4])
+                .range(["#615CED", "#2563EB", "#0EA5E9", "#10B981"]);
+
+            node.append("circle")
+                .attr("r", d => {
+                    if(d.group === 1) return 25;
+                    if(d.group === 2) return 18;
+                    return 14;
+                })
+                .attr("fill", d => colorScale(d.group))
+                .attr("stroke", isDark ? "#1A1D2B" : "#fff")
+                .attr("stroke-width", 2)
+                .style("filter", "drop-shadow(0 2px 4px rgba(0,0,0,0.1))");
+
+            node.append("text")
+                .text(d => d.label)
+                .attr("x", d => d.group === 1 ? 0 : 22)
+                .attr("y", d => d.group === 1 ? 5 : 5)
+                .attr("text-anchor", d => d.group === 1 ? "middle" : "start")
+                .attr("font-weight", d => d.group === 1 ? "700" : "500")
+                .attr("font-size", d => d.group === 1 ? "14px" : "12px")
+                .attr("fill", isDark ? "#E5E7EB" : "#111827");
+
+            simulation.on("tick", () => {
+                link
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+                node
+                    .attr("transform", d => `translate(${d.x},${d.y})`);
+            });
+
+            function dragstarted(event, d) {
+                if (!event.active) simulation.alphaTarget(0.3).restart();
+                d.fx = d.x; d.fy = d.y;
+            }
+            function dragged(event, d) { d.fx = event.x; d.fy = event.y; }
+            function dragended(event, d) {
+                if (!event.active) simulation.alphaTarget(0);
+                d.fx = null; d.fy = null;
+            }
+        }
+
+        function initTree() {
+            const container = document.getElementById('tree-container');
+            const width = container.clientWidth;
+            const height = Math.max(800, treeData.children.length * 180);
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            const svg = d3.select("#tree-container").append("svg")
+                .attr("width", width)
+                .attr("height", height)
+                .call(d3.zoom().on("zoom", (event) => {
+                    g.attr("transform", event.transform);
+                }))
+                .append("g")
+                .attr("transform", "translate(40,0)");
+
+            const g = svg.append("g");
+
+            let i = 0, duration = 750, root;
+            const treeMap = d3.tree().size([height, width - 160]);
+
+            root = d3.hierarchy(treeData, d => d.children);
+            root.x0 = height / 2;
+            root.y0 = 0;
+
+            root.children.forEach(collapse);
+            update(root);
+
+            function collapse(d) {
+                if (d.children) {
+                    d._children = d.children;
+                    d._children.forEach(collapse);
+                    d.children = null;
+                }
+            }
+
+            function update(source) {
+                const treeDataLayout = treeMap(root);
+                const nodes = treeDataLayout.descendants();
+                const links = treeDataLayout.descendants().slice(1);
+
+                const node = g.selectAll('g.tree-node')
+                    .data(nodes, d => d.id || (d.id = ++i));
+
+                const nodeEnter = node.enter().append('g')
+                    .attr('class', 'tree-node')
+                    .attr("transform", d => `translate(${source.y0},${source.x0})`)
+                    .on('click', click);
+
+                nodeEnter.append('circle')
+                    .attr('r', 1e-6)
+                    .style("fill", d => d._children ? "#615CED" : (isDark ? "#1A1D2B" : "#fff"))
+                    .style("stroke", "#615CED")
+                    .style("stroke-width", "2px");
+
+                nodeEnter.append('text')
+                    .attr("dy", ".35em")
+                    .attr("x", d => d.children || d._children ? -13 : 13)
+                    .attr("text-anchor", d => d.children || d._children ? "end" : "start")
+                    .text(d => d.data.name)
+                    .style("fill-opacity", 1e-6)
+                    .style("font-size", "13px")
+                    .style("fill", isDark ? "#9CA3AF" : "#4B5563");
+
+                const nodeUpdate = node.merge(nodeEnter);
+                nodeUpdate.transition().duration(duration).attr("transform", d => `translate(${d.y},${d.x})`);
+                nodeUpdate.select('circle').attr('r', 6)
+                    .style("fill", d => d._children ? "#615CED" : (isDark ? "#1A1D2B" : "#fff"))
+                    .attr('cursor', 'pointer');
+                nodeUpdate.select('text').style("fill-opacity", 1);
+
+                const nodeExit = node.exit().transition().duration(duration).attr("transform", d => `translate(${source.y},${source.x})`).remove();
+                nodeExit.select('circle').attr('r', 1e-6);
+                nodeExit.select('text').style("fill-opacity", 1e-6);
+
+                const link = g.selectAll('path.tree-link').data(links, d => d.id);
+                const linkEnter = link.enter().insert('path', "g").attr("class", "tree-link").attr('d', d => {
+                    const o = {x: source.x0, y: source.y0};
+                    return diagonal(o, o);
+                }).style("stroke", isDark ? "#2D3348" : "#E5E7EB").style("stroke-width", "1.5px").style("fill", "none");
+
+                const linkUpdate = link.merge(linkEnter);
+                linkUpdate.transition().duration(duration).attr('d', d => diagonal(d, d.parent));
+                link.exit().transition().duration(duration).attr('d', d => {
+                    const o = {x: source.x, y: source.y};
+                    return diagonal(o, o);
+                }).remove();
+
+                nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+
+                function diagonal(s, d) {
+                    return `M ${s.y} ${s.x} C ${(s.y + d.y) / 2} ${s.x}, ${(s.y + d.y) / 2} ${d.x}, ${d.y} ${d.x}`;
+                }
+
+                function click(event, d) {
+                    if (d.children) { d._children = d.children; d.children = null; }
+                    else { d.children = d._children; d._children = null; }
+                    update(d);
+                }
+            }
+        }
+
+        function initCloud() {
+            const container = document.getElementById('word-cloud');
+            cloudWords.forEach(word => {
+                const el = document.createElement('div');
+                el.className = `cloud-item cloud-size-${word.size}`;
+                el.textContent = word.text;
+                const rotation = Math.random() * 20 - 10;
+                el.style.transform = `rotate(${rotation}deg)`;
+                container.appendChild(el);
+            });
+        }
+
+        // ==================== PDF 导出（修复黑底问题） ====================
+        function exportReport() {
+            const btn = document.getElementById('exportBtn');
+            const themeToggle = document.querySelector('.theme-toggle');
+            const originalBtnHTML = btn.innerHTML;
+            
+            btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 生成中...';
+            btn.disabled = true;
+
+            // 1. 导出前记住当前主题，强制切回浅色
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            document.documentElement.removeAttribute('data-theme');
+            updateGraphColors();
+            updateTreeColors();
+
+            // 2. 隐藏浮动按钮
+            btn.style.display = 'none';
+            themeToggle.style.display = 'none';
+
+            // 3. 给浏览器一帧的时间来重绘
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    const element = document.body;
+
+                    html2canvas(element, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: "#F9FAFB",   // 强制白色系背景
+                        windowWidth: 1400,
+                        logging: false,
+                        // 关键：移除所有可能导致黑底的 CSS 属性
+                        onclone: function(clonedDoc) {
+                            const hero = clonedDoc.querySelector('.hero');
+                            if (hero) {
+                                // 用纯色替代渐变，避免 html2canvas 渲染错误
+                                hero.style.backgroundImage = 'none';
+                                hero.style.backgroundColor = '#FFFFFF';
+                            }
+                            // 处理 hero::before 伪元素 — html2canvas 对 radial-gradient 伪元素支持不好
+                            // 通过直接在 hero 上覆盖来解决
+                            const heroContent = clonedDoc.querySelector('.hero-content');
+                            if (heroContent) {
+                                heroContent.style.position = 'relative';
+                                heroContent.style.zIndex = '2';
+                            }
+                            // 确保所有带渐变文字的 h1 在导出时用纯色
+                            const h1 = clonedDoc.querySelector('.hero-title h1');
+                            if (h1) {
+                                h1.style.background = 'none';
+                                h1.style.webkitBackgroundClip = 'unset';
+                                h1.style.webkitTextFillColor = '#111827';
+                                h1.style.color = '#111827';
+                            }
+                            // 确保 body 背景干净
+                            clonedDoc.body.style.backgroundImage = 'none';
+                            clonedDoc.body.style.backgroundColor = '#F9FAFB';
+                            // 移除浮动按钮
+                            const btns = clonedDoc.querySelectorAll('.export-btn, .theme-toggle');
+                            btns.forEach(b => b.style.display = 'none');
+                        }
+                    }).then(canvas => {
+                        const imgData = canvas.toDataURL('image/png');
+                        const { jsPDF } = window.jspdf;
+                        const pdf = new jsPDF('p', 'mm', 'a4');
+                        const pdfWidth = pdf.internal.pageSize.getWidth();
+                        const pdfPageHeight = pdf.internal.pageSize.getHeight();
+                        const imgProps = pdf.getImageProperties(imgData);
+                        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                        
+                        let heightLeft = pdfHeight;
+                        let position = 0;
+
+                        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+                        heightLeft -= pdfPageHeight;
+
+                        while (heightLeft > 0) {
+                            position = -(pdfHeight - heightLeft);
+                            pdf.addPage();
+                            pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+                            heightLeft -= pdfPageHeight;
+                        }
+
+                        pdf.save('分析报告.pdf');
+                    }).catch(err => {
+                        console.error('PDF 导出失败:', err);
+                        alert('导出失败，请重试');
+                    }).finally(() => {
+                        // 4. 恢复主题和按钮
+                        if (currentTheme) {
+                            document.documentElement.setAttribute('data-theme', currentTheme);
+                            updateGraphColors();
+                            updateTreeColors();
+                        }
+                        btn.innerHTML = originalBtnHTML;
+                        btn.disabled = false;
+                        btn.style.display = 'flex';
+                        themeToggle.style.display = 'flex';
+                    });
+                }, 100); // 给重绘 100ms
+            });
+        }
+
+        // ==================== 初始化 ====================
+        window.addEventListener('load', () => {
+            initGraph();
+            initTree();
+            initCloud();
+        });
+
+        window.addEventListener('resize', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>

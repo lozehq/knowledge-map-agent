@@ -1,0 +1,7 @@
+{
+  "name": "km-generation-worker",
+  "version": "1.0.0",
+  "description": "后台异步生成 Node worker — 复用 frontend/src/services 的生成逻辑.",
+  "type": "module",
+  "private": true
+}

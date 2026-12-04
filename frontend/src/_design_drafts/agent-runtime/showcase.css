@@ -1,0 +1,94 @@
+/* =============================================================
+   Agent Runtime Showcase · 三套设计稿切换工具栏
+   仅供 dev 预览，不影响生产 UI
+   ============================================================= */
+
+.showcase-root {
+  min-height: 100vh;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.showcase-bar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px;
+  padding: 14px clamp(20px, 4vw, 48px);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+.showcase-bar-left { display: flex; align-items: baseline; gap: 16px; min-width: 0; }
+.showcase-kicker {
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--accent);
+  padding: 4px 9px;
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
+  border-radius: 999px;
+  background: var(--accent-softer);
+}
+.showcase-h {
+  margin: 0;
+  font: 600 17px/1 var(--font-sans);
+  color: var(--text-primary);
+}
+.showcase-sub { font-size: 12px; color: var(--text-tertiary); }
+
+.showcase-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+}
+.showcase-tab {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  text-align: left;
+  min-width: 150px;
+}
+.showcase-tab:hover { background: var(--bg-surface); color: var(--text-primary); }
+.showcase-tab.is-on {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs), 0 0 0 1px color-mix(in oklab, var(--accent) 24%, transparent);
+}
+.showcase-tab-id {
+  font: 700 10px/1 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--text-tertiary);
+}
+.showcase-tab.is-on .showcase-tab-id { color: var(--accent); }
+.showcase-tab-name { font: 600 14px/1.1 var(--font-sans); color: inherit; }
+.showcase-tab-line { font: 400 11px/1 var(--font-mono); color: var(--text-tertiary); }
+
+.showcase-note {
+  padding: 10px clamp(20px, 4vw, 48px);
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+}
+.showcase-note strong { color: var(--text-primary); font-weight: 600; }
+
+.showcase-stage {
+  animation: showcase-fade 320ms var(--ease-out);
+}
+@keyframes showcase-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 880px) {
+  .showcase-bar { flex-direction: column; align-items: stretch; gap: 12px; }
+  .showcase-tabs { overflow-x: auto; }
+}

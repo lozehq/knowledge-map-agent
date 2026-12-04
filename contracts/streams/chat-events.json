@@ -1,0 +1,9 @@
+[
+  { "type": "session", "sessionId": 42, "schemaVersion": 1 },
+  { "type": "reasoning.delta", "delta": "先判断是否需要工具", "schemaVersion": 1 },
+  { "type": "tool.call.started", "toolCallId": "tool-1", "name": "web_search", "args": { "query": "湖南 AI 政策" }, "schemaVersion": 1 },
+  { "type": "tool.result", "toolCallId": "tool-1", "name": "web_search", "ok": true, "result": { "results": [] }, "schemaVersion": 1 },
+  { "type": "content.delta", "delta": "最终回答", "schemaVersion": 1 },
+  { "type": "usage", "usage": { "prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15 }, "schemaVersion": 1 },
+  { "type": "done", "messageId": 1001, "schemaVersion": 1 }
+]

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║  数字员工全景图 · 万能模板                                  ║
+  ║  使用方法：只改 ██ 标记的地方，其他一个字都不要动              ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+<!-- ██ 改这里：页面标题 -->
+<title>【标题】 · 【副标题】</title>
+<style>
+/* ═══ 以下CSS是常量，禁止修改 ═══ */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+:root{--bg0:#fafbfe;--bg1:#ffffff;--bg2:#f4f6fb;--bg3:#f8f9fc;--bd:#e2e6f0;--a1:#4f46e5;--a2:#6366f1;--a3:#ec4899;--a4:#0891b2;--a5:#f59e0b;--a6:#10b981;--a7:#3b82f6;--t1:#1e293b;--t2:#64748b;--t3:#94a3b8;--glow:rgba(79,70,229,.06);--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans SC',system-ui,sans-serif;background:var(--bg0);color:var(--t1);line-height:1.7;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg0)}::-webkit-scrollbar-thumb{background:var(--a2);border-radius:3px}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;padding:2rem;background:linear-gradient(180deg,#f0f2ff 0%,#fafbfe 100%)}
+.hero::before{content:'';position:absolute;inset:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 40%,rgba(79,70,229,.06) 0%,transparent 50%),radial-gradient(ellipse at 70% 60%,rgba(8,145,178,.05) 0%,transparent 50%);animation:drift 20s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(-3%,2%) rotate(2deg)}}
+.hero-c{position:relative;z-index:1}
+.hero h1{font-size:clamp(2rem,5vw,3.8rem);font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a4),var(--a6));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.6rem}
+.hero h2{font-size:clamp(.85rem,1.8vw,1.1rem);font-weight:400;color:var(--t2);margin-bottom:.4rem}
+.sub{color:var(--t3);font-size:clamp(.78rem,1.4vw,.9rem);max-width:720px;margin:0 auto 2.5rem}
+.stats{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap}
+.stat-n{font-size:clamp(2rem,4.5vw,3rem);font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{color:var(--t3);font-size:.78rem;margin-top:.2rem}
+.scroll-h{position:absolute;bottom:2rem;color:var(--t3);font-size:.78rem;animation:bob 2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+nav{position:sticky;top:0;z-index:100;background:rgba(250,251,254,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);padding:.55rem 1rem;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{color:var(--t2);text-decoration:none;font-size:.7rem;padding:.3rem .65rem;border-radius:6px;white-space:nowrap;transition:all .2s}
+nav a:hover,nav a.active{color:var(--a1);background:var(--glow)}
+.sec{max-width:1100px;margin:0 auto;padding:3rem 2rem}
+.sec-h{display:flex;align-items:center;gap:1rem;margin-bottom:2rem}
+.sec-ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.sec-t{font-size:1.45rem;font-weight:700;color:var(--t1)}
+.sec-d{color:var(--t2);font-size:.78rem;margin-top:.2rem}
+.role{background:var(--bg1);border:1px solid var(--bd);border-radius:16px;margin-bottom:1.5rem;overflow:hidden;box-shadow:var(--shadow)}
+.rh{padding:1rem 1.5rem;cursor:pointer;display:flex;align-items:center;gap:.8rem;transition:background .2s}
+.rh:hover{background:var(--bg2)}
+.ra{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+.rn{font-weight:600;font-size:.9rem;color:var(--t1)}
+.rj{color:var(--t2);font-size:.7rem}
+.rh .arr{margin-left:auto;color:var(--t3);transition:transform .3s;font-size:.65rem}
+.rh.open .arr{transform:rotate(90deg)}
+.rb{display:none;padding:0 1.5rem 1.5rem}
+.rb.show{display:block}
+.ad{margin-bottom:1rem;border-radius:12px;overflow:hidden}
+.adh{padding:.6rem 1rem;font-size:.78rem;font-weight:600;color:#fff;cursor:pointer;display:flex;align-items:center;gap:.5rem;border-radius:12px 12px 0 0}
+.adh .aid{font-family:'JetBrains Mono',monospace;font-size:.62rem;opacity:.75;margin-left:auto}
+.adb{background:var(--bg3);border:1px solid var(--bd);border-top:none;border-radius:0 0 12px 12px}
+.tabs{display:flex;border-bottom:1px solid var(--bd)}
+.tab{padding:.5rem .85rem;font-size:.68rem;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:var(--t2)}
+.tab.on{color:var(--a1);border-color:var(--a1)}
+.tcp{padding:1rem;display:none;font-family:'JetBrains Mono',monospace;font-size:.68rem;line-height:1.8;white-space:pre-wrap;color:var(--t2);max-height:460px;overflow-y:auto}
+.tcp.show{display:block}
+.foot{text-align:center;padding:3rem 2rem;color:var(--t3);font-size:.73rem;border-top:1px solid var(--bd);background:var(--bg2)}
+.tp .sec-ico,.tp .ra{background:rgba(79,70,229,.08)}.tp .adh{background:var(--a1)}
+.tk .sec-ico,.tk .ra{background:rgba(236,72,153,.08)}.tk .adh{background:var(--a3)}
+.tc .sec-ico,.tc .ra{background:rgba(8,145,178,.08)}.tc .adh{background:var(--a4)}
+.ty .sec-ico,.ty .ra{background:rgba(245,158,11,.08)}.ty .adh{background:var(--a5)}
+.tg .sec-ico,.tg .ra{background:rgba(16,185,129,.08)}.tg .adh{background:var(--a6)}
+.tb .sec-ico,.tb .ra{background:rgba(59,130,246,.08)}.tb .adh{background:var(--a7)}
+.tv .sec-ico,.tv .ra{background:rgba(99,102,241,.08)}.tv .adh{background:var(--a2)}
+.req-box{margin:-1.5rem 0 1.5rem;padding:.75rem 1.1rem;background:rgba(79,70,229,.03);border:1px dashed rgba(79,70,229,.18);border-radius:10px;font-size:.7rem;color:var(--t3);line-height:1.8;cursor:pointer;position:relative;max-height:2.5rem;overflow:hidden;transition:max-height .4s}
+.req-box.open{max-height:2000px}
+.req-box::before{content:'🎯 核心痛点与解决方案 (点击展开)';font-weight:600;color:var(--a1);font-size:.68rem}
+.req-box.open::before{content:'🎯 核心痛点与解决方案 (点击收起)'}
+.req-text{margin-top:.5rem;white-space:pre-wrap}
+@media(max-width:768px){.stats{gap:1.5rem}.stat-n{font-size:1.8rem}.sec{padding:2rem 1rem}.rh{padding:.8rem 1rem}.rb{padding:0 1rem 1rem}}
+/* ═══ CSS常量结束 ═══ */
+</style>
+</head>
+<body>
+
+<!-- ═══ Hero区：改文案，不改结构 ═══ -->
+<section class="hero">
+<div class="hero-c">
+<!-- ██ 改这里：主标题 -->
+<h1>在这里写主标题</h1>
+<!-- ██ 改这里：副标题 -->
+<h2>English Subtitle Here</h2>
+<!-- ██ 改这里：流程描述，用 → 连接，可以用<br>换行 -->
+<p class="sub">模块A → 模块B → 模块C → 模块D → 模块E<br>一句话描述这个系统解决什么问题</p>
+<!-- 统计数字：自动计算，不要手动改数字 -->
+<div class="stats">
+<div><div class="stat-n" id="s-mod">0</div><div class="stat-l">功能模块</div></div>
+<div><div class="stat-n" id="s-role">0</div><div class="stat-l">数字员工</div></div>
+<div><div class="stat-n" id="s-agent">0</div><div class="stat-l">AI Agent</div></div>
+</div>
+</div>
+<div class="scroll-h">↓ 向下滚动查看详情</div>
+</section>
+
+<!-- 导航栏和内容区：自动生成，不要动 -->
+<nav id="nav"></nav>
+<div id="app"></div>
+
+<!-- ██ 改这里：Footer文案 -->
+<footer class="foot">在这里写Footer标题<br>模块A → 模块B → 模块C → 模块D → 模块E</footer>
+
+<script>
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  ██ 只改下面的 DATA 数组内容，JS渲染逻辑一个字都不要动 ██        ║
+ ╠══════════════════════════════════════════════════════════════════╣
+ ║                                                                ║
+ ║  DATA结构说明：                                                 ║
+ ║                                                                ║
+ ║  DATA = [ 模块, 模块, ... ]                                    ║
+ ║                                                                ║
+ ║  模块 = {                                                      ║
+ ║    id: "s1",           // 锚点ID，按顺序 s1, s2, s3...          ║
+ ║    icon: "🕸️",         // 模块图标，用emoji                     ║
+ ║    title: "一、模块名", // 模块标题，建议带中文序号               ║
+ ║    theme: "tp",        // 颜色主题，7个模块按顺序用：             ║
+ ║                        //   tp(靛蓝) tk(粉) tc(青)              ║
+ ║                        //   ty(琥珀) tg(翠绿) tb(蓝) tv(紫)     ║
+ ║    req: `痛点描述`,     // 可折叠的痛点框，可选，不要就删这行      ║
+ ║    roles: [ 角色, 角色, ... ]                                   ║
+ ║  }                                                             ║
+ ║                                                                ║
+ ║  角色 = {                                                      ║
+ ║    emoji: "🔧",        // 角色图标                              ║
+ ║    name: "角色名",      // 角色名称                              ║
+ ║    jd: "职责1 · 职责2", // 用 · 分隔的职责描述                   ║
+ ║    agents: [ Agent, Agent, ... ]                                ║
+ ║  }                                                             ║
+ ║                                                                ║
+ ║  Agent = {                                                     ║
+ ║    id: "agent_id",     // 英文ID，下划线连接                     ║
+ ║    label: "Agent名称",  // 显示名称                              ║
+ ║    design: `...`,      // 设计要点（用反引号，可多行）            ║
+ ║    method: `...`,      // 方法论                                ║
+ ║    steps: `...`        // 执行步骤                              ║
+ ║  }                                                             ║
+ ║                                                                ║
+ ║  内容编写要求：                                                  ║
+ ║  - design: 先写ROLE+GOAL定位，再用编号列表展开能力和覆盖范围      ║
+ ║    每个Agent的设计要点至少10行，要具体到数据源、指标、规则         ║
+ ║  - method: 用①②③④编号，每个方法给个名字，说清原理               ║
+ ║    每个Agent的方法论至少8行，要有专业术语和具体算法               ║
+ ║  - steps: Step 1到Step 6，格式 "Step N: 动作 → 说明"           ║
+ ║    每步要形成完整的输入→处理→输出链路                            ║
+ ║                                                                ║
+ ║  ⚠️  内容不能缩水！每个Agent三个Tab加起来至少30行！              ║
+ ║  ⚠️  不要写"xxx等"这种偷懒描述，要列举具体的内容！              ║
+ ║                                                                ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+// ██ 从这里开始改 DATA 数组 ██
+
+const DATA=[
+
+// ══ 示例模块（替换成你的业务内容）══
+{id:"s1",icon:"🕸️",title:"一、模块名称",theme:"tp",req:`核心痛点：在这里描述这个模块要解决的痛点。\n解决方案：在这里描述解决方案。`,roles:[
+{emoji:"🔧",name:"角色名称",jd:"职责1 · 职责2 · 职责3 · 职责4",agents:[
+{id:"example_agent_1",label:"示例Agent名称",
+design:`ROLE: 这个Agent是干什么的（一句话定位）
+GOAL: 它要达成什么目标
+
+1. 能力维度一
+   - 具体能力描述
+   - 具体能力描述
+   - 具体能力描述
+
+2. 能力维度二
+   - 具体能力描述
+   - 具体能力描述
+
+3. 输出规范
+   - 输出什么格式
+   - 输出什么内容`,
+method:`方法论标题:
+
+① 方法一的名称
+  具体原理说明
+  怎么应用的
+
+② 方法二的名称
+  具体原理说明
+  怎么应用的
+
+③ 方法三的名称
+  具体原理说明
+  怎么应用的
+
+④ 方法四的名称
+  具体原理说明
+  怎么应用的`,
+steps:`Step 1: 第一步动作 → 具体说明做什么
+Step 2: 第二步动作 → 具体说明做什么
+Step 3: 第三步动作 → 具体说明做什么
+Step 4: 第四步动作 → 具体说明做什么
+Step 5: 第五步动作 → 具体说明做什么
+Step 6: 第六步动作 → 具体说明做什么`}
+]}
+]}
+
+// ██ 继续添加更多模块，用逗号分隔 ██
+// ,{id:"s2",icon:"📊",title:"二、第二个模块",theme:"tk",req:`...`,roles:[...]}
+// ,{id:"s3",icon:"🎨",title:"三、第三个模块",theme:"tc",req:`...`,roles:[...]}
+// ,{id:"s4",icon:"🏢",title:"四、第四个模块",theme:"ty",req:`...`,roles:[...]}
+// ,{id:"s5",icon:"🎯",title:"五、第五个模块",theme:"tg",req:`...`,roles:[...]}
+// ,{id:"s6",icon:"🔮",title:"六、第六个模块",theme:"tb",req:`...`,roles:[...]}
+// ,{id:"s7",icon:"📝",title:"七、第七个模块",theme:"tv",req:`...`,roles:[...]}
+
+];
+
+// ═══ 以下渲染逻辑是常量，禁止修改 ═══
+document.getElementById('s-mod').textContent=DATA.length;
+const nav=document.getElementById('nav'),app=document.getElementById('app');
+let rc=0,ac=0;
+DATA.forEach(s=>{
+  nav.innerHTML+=`<a href="#${s.id}">${s.icon} ${s.title}</a>`;
+  let h=`<section class="sec ${s.theme}" id="${s.id}"><div class="sec-h"><div class="sec-ico">${s.icon}</div><div><div class="sec-t">${s.title}</div></div></div>`;
+  if(s.req)h+=`<div class="req-box" onclick="this.classList.toggle('open')"><div class="req-text">${s.req}</div></div>`;
+  s.roles.forEach(r=>{
+    rc++;
+    h+=`<div class="role"><div class="rh" onclick="let b=this.nextElementSibling;b.classList.toggle('show');this.classList.toggle('open')"><div class="ra">${r.emoji}</div><div><div class="rn">${r.name}</div><div class="rj">${r.jd}</div></div><span class="arr">▶</span></div><div class="rb">`;
+    r.agents.forEach(a=>{
+      ac++;
+      h+=`<div class="ad"><div class="adh"><span>🤖 ${a.label}</span><span class="aid">${a.id}</span></div><div class="adb"><div class="tabs">`+
+      ['设计要点','方法论','执行步骤'].map((t,i)=>`<div class="tab${i===0?' on':''}" onclick="let p=this.parentElement.parentElement;p.querySelectorAll('.tcp').forEach(e=>e.classList.remove('show'));p.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));this.classList.add('on');p.querySelectorAll('.tcp')[${i}].classList.add('show')">${t}</div>`).join('')+
+      `</div><div class="tcp show">${a.design}</div><div class="tcp">${a.method}</div><div class="tcp">${a.steps}</div></div></div>`;
+    });
+    h+=`</div></div>`;
+  });
+  h+=`</section>`;
+  app.innerHTML+=h;
+});
+document.getElementById('s-role').textContent=rc;
+document.getElementById('s-agent').textContent=ac;
+const secs=document.querySelectorAll('.sec'),links=document.querySelectorAll('nav a');
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));document.querySelector(`nav a[href="#${e.target.id}"]`)?.classList.add('active')}})},{threshold:.15});
+secs.forEach(s=>obs.observe(s));
+// ═══ 渲染逻辑结束 ═══
+</script>
+</body>
+</html>

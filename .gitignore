@@ -1,0 +1,30 @@
+# Python / Backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+logs/
+runtime-logs/
+fetch_browser_data/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+*.zip
+*.tar.gz
+*.har

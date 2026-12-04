@@ -1,0 +1,255 @@
+/* =========================================================================
+   Claude Code Desktop — Design tokens (v2: IDE edition)
+   AI-first IDE workbench. Dark-primary with light theme, electric violet
+   accents, soft glass surfaces, rich motion. Inspired by Cursor.
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap');
+
+/* Brand display face — Shan Hai Ji Gu Song Ke (山海际古宋刻 · 简繁).
+   A hand-carved Song-style serif. Used sparingly for ceremonial moments:
+   hero wordmark, mode titles, signature accents. Not for body copy. */
+@font-face {
+  font-family: 'ShanHai GuSong';
+  src: url('/fonts/ShanHaiJiGuSongKe-JianFan-2.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ============ SURFACES (dark default) ============ */
+  --bg-base:       #0A0A0B;   /* app window bg */
+  --bg-canvas:     #0E0E11;   /* main canvas */
+  --bg-surface:    #131318;   /* cards, panels */
+  --bg-raised:     #1A1A21;   /* inputs, hoverable rows */
+  --bg-elevated:   #222230;   /* menus, popovers */
+  --bg-code:       #0B0B0F;   /* code blocks */
+  --bg-sidebar:    #0B0B0E;   /* activity bar */
+  --bg-titlebar:   #0A0A0D;
+
+  /* Glass — translucent overlays. Use with backdrop-filter. */
+  --glass-bg:         rgba(22, 22, 30, 0.72);
+  --glass-bg-strong:  rgba(16, 16, 22, 0.86);
+  --glass-border:     rgba(255, 255, 255, 0.08);
+  --glass-highlight:  rgba(255, 255, 255, 0.04);
+
+  /* ============ TEXT ============ */
+  --text-primary:    #EDEDF2;
+  --text-secondary:  #A8A8B3;
+  --text-tertiary:   #6B6B77;
+  --text-muted:      #4E4E58;
+  --text-inverse:    #0A0A0B;
+
+  /* ============ BORDERS ============ */
+  --border-hairline: rgba(255, 255, 255, 0.06);
+  --border-subtle:   rgba(255, 255, 255, 0.09);
+  --border-default:  rgba(255, 255, 255, 0.14);
+  --border-strong:   rgba(255, 255, 255, 0.22);
+
+  /* ============ ACCENT · Electric Violet ============ */
+  --accent:          #8B5CF6;   /* violet-500 */
+  --accent-hover:    #7C3AED;   /* violet-600 */
+  --accent-active:   #6D28D9;   /* violet-700 */
+  --accent-soft:     rgba(139, 92, 246, 0.14);
+  --accent-softer:   rgba(139, 92, 246, 0.08);
+  --accent-glow:     rgba(139, 92, 246, 0.45);
+  --accent-contrast: #FFFFFF;
+  --accent-ring:     rgba(139, 92, 246, 0.55);
+
+  /* Paired indigo for gradient depth */
+  --accent-2:        #6366F1;   /* indigo-500 */
+  --accent-gradient: linear-gradient(135deg, #A78BFA 0%, #8B5CF6 45%, #6366F1 100%);
+
+  /* ============ SEMANTIC STATES ============ */
+  --state-success:    #10B981;
+  --state-success-bg: rgba(16, 185, 129, 0.12);
+  --state-warning:    #F59E0B;
+  --state-warning-bg: rgba(245, 158, 11, 0.14);
+  --state-danger:     #EF4444;
+  --state-danger-bg:  rgba(239, 68, 68, 0.14);
+  --state-info:       #38BDF8;
+  --state-info-bg:    rgba(56, 189, 248, 0.14);
+  --state-running:    #A78BFA;
+  --state-running-bg: rgba(167, 139, 250, 0.14);
+
+  /* Risk hues (permission) */
+  --risk-read:    #64748B;
+  --risk-write:   #F59E0B;
+  --risk-execute: #EF4444;
+  --risk-network: #38BDF8;
+
+  /* Syntax */
+  --syn-keyword:  #C084FC;  /* violet-400 */
+  --syn-string:   #86EFAC;  /* green-300 */
+  --syn-number:   #FCD34D;  /* amber-300 */
+  --syn-fn:       #7DD3FC;  /* sky-300 */
+  --syn-comment:  #6B6B77;
+  --syn-var:      #F0ABFC;  /* fuchsia-300 */
+  --syn-type:     #FBBF24;
+  --syn-punct:    #A8A8B3;
+
+  /* Diff */
+  --diff-add-bg: rgba(16, 185, 129, 0.12);
+  --diff-add-fg: #6EE7B7;
+  --diff-del-bg: rgba(239, 68, 68, 0.12);
+  --diff-del-fg: #FCA5A5;
+
+  /* ============ TYPOGRAPHY ============ */
+  --font-sans:    'Inter', 'Noto Sans SC', -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'ShanHai GuSong', 'Songti SC', 'Source Han Serif SC', 'Noto Serif CJK SC', serif;
+  --font-ui-display: 'Inter', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+
+  --fs-micro:   10.5px;
+  --fs-2xs:     11px;
+  --fs-xs:      12px;
+  --fs-sm:      13px;
+  --fs-base:    14px;
+  --fs-md:      15px;
+  --fs-lg:      17px;
+  --fs-xl:      20px;
+  --fs-2xl:     24px;
+  --fs-3xl:     30px;
+  --fs-4xl:     40px;
+  --fs-5xl:     56px;
+
+  --lh-tight:   1.2;
+  --lh-snug:    1.35;
+  --lh-normal:  1.5;
+  --lh-relaxed: 1.65;
+
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+
+  --tracking-tighter: -0.03em;
+  --tracking-tight:   -0.015em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.04em;
+  --tracking-wider:   0.08em;
+
+  /* ============ SPACING (4px base) ============ */
+  --space-0:  0;
+  --space-1:  2px;
+  --space-2:  4px;
+  --space-3:  6px;
+  --space-4:  8px;
+  --space-5:  12px;
+  --space-6:  16px;
+  --space-7:  20px;
+  --space-8:  24px;
+  --space-9:  32px;
+  --space-10: 40px;
+  --space-11: 56px;
+  --space-12: 72px;
+
+  /* ============ RADII ============ */
+  --radius-none: 0;
+  --radius-xs:   3px;
+  --radius-sm:   5px;
+  --radius-md:   7px;
+  --radius-lg:   10px;
+  --radius-xl:   14px;
+  --radius-2xl:  18px;
+  --radius-full: 9999px;
+
+  /* ============ ELEVATION ============ */
+  --shadow-xs:   0 1px 2px rgba(0,0,0,0.2);
+  --shadow-sm:   0 2px 6px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.04);
+  --shadow-md:   0 8px 24px rgba(0,0,0,0.40), 0 0 0 1px rgba(255,255,255,0.05);
+  --shadow-lg:   0 20px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.07);
+  --shadow-modal:0 30px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-glow: 0 0 0 1px var(--accent), 0 0 24px -4px var(--accent-glow);
+  --shadow-focus:0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-ring);
+  --shadow-inner:inset 0 1px 0 rgba(255,255,255,0.04);
+
+  /* ============ MOTION ============ */
+  --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout:   cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-instant:  80ms;
+  --dur-fast:     140ms;
+  --dur-base:     220ms;
+  --dur-slow:     360ms;
+  --dur-slower:   520ms;
+
+  /* ============ LAYOUT ============ */
+  --sidebar-w:  56px;
+  --explorer-w: 260px;
+  --aipanel-w:  440px;
+  --titlebar-h: 36px;
+  --statusbar-h: 24px;
+}
+
+/* ============ LIGHT THEME ============ */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-base:       #F7F7F9;
+  --bg-canvas:     #FBFBFD;
+  --bg-surface:    #FFFFFF;
+  --bg-raised:     #F2F2F6;
+  --bg-elevated:   #FFFFFF;
+  --bg-code:       #F6F6FA;
+  --bg-sidebar:    #F4F4F7;
+  --bg-titlebar:   #F1F1F5;
+
+  --glass-bg:         rgba(255, 255, 255, 0.72);
+  --glass-bg-strong:  rgba(252, 252, 254, 0.92);
+  --glass-border:     rgba(0, 0, 0, 0.08);
+  --glass-highlight:  rgba(255, 255, 255, 0.8);
+
+  --text-primary:    #0B0B0F;
+  --text-secondary:  #4E4E58;
+  --text-tertiary:   #7A7A87;
+  --text-muted:      #A8A8B3;
+  --text-inverse:    #FFFFFF;
+
+  --border-hairline: rgba(0, 0, 0, 0.05);
+  --border-subtle:   rgba(0, 0, 0, 0.08);
+  --border-default:  rgba(0, 0, 0, 0.12);
+  --border-strong:   rgba(0, 0, 0, 0.18);
+
+  --shadow-xs:   0 1px 2px rgba(15, 15, 25, 0.06);
+  --shadow-sm:   0 2px 8px rgba(15, 15, 25, 0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md:   0 8px 24px rgba(15, 15, 25, 0.09), 0 0 0 1px rgba(0,0,0,0.05);
+  --shadow-lg:   0 20px 50px rgba(15, 15, 25, 0.12), 0 0 0 1px rgba(0,0,0,0.06);
+  --shadow-modal:0 30px 70px rgba(15, 15, 25, 0.18), 0 0 0 1px rgba(0,0,0,0.07);
+  --shadow-focus:0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-ring);
+}
+
+[data-theme="midnight"] {
+  --bg-base:       #070A14;
+  --bg-canvas:     #0A0E1E;
+  --bg-surface:    #0E1428;
+  --bg-raised:     #141B36;
+  --bg-elevated:   #1B2446;
+  --bg-sidebar:    #060914;
+}
+
+/* ============ SEMANTIC TYPE ROLES ============ */
+.ds-display-xl  { font: var(--fw-bold) var(--fs-5xl)/var(--lh-tight) var(--font-ui-display); letter-spacing: var(--tracking-tighter); color: var(--text-primary); }
+.ds-display     { font: var(--fw-semibold) var(--fs-4xl)/var(--lh-tight) var(--font-ui-display); letter-spacing: var(--tracking-tighter); color: var(--text-primary); }
+.ds-ceremony    { font: 400 var(--fs-5xl)/var(--lh-tight) var(--font-display); letter-spacing: 0.02em; color: var(--text-primary); }
+.ds-ceremony-sm { font: 400 var(--fs-3xl)/var(--lh-tight) var(--font-display); letter-spacing: 0.02em; color: var(--text-primary); }
+.ds-h1 { font: var(--fw-semibold) var(--fs-3xl)/var(--lh-tight) var(--font-sans); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+.ds-h2 { font: var(--fw-semibold) var(--fs-2xl)/var(--lh-snug) var(--font-sans); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+.ds-h3 { font: var(--fw-semibold) var(--fs-xl)/var(--lh-snug) var(--font-sans); color: var(--text-primary); }
+.ds-h4 { font: var(--fw-semibold) var(--fs-lg)/var(--lh-snug) var(--font-sans); color: var(--text-primary); }
+
+.ds-body    { font: var(--fw-regular) var(--fs-md)/var(--lh-relaxed) var(--font-sans); color: var(--text-primary); }
+.ds-body-sm { font: var(--fw-regular) var(--fs-sm)/var(--lh-normal) var(--font-sans); color: var(--text-secondary); }
+.ds-meta    { font: var(--fw-regular) var(--fs-xs)/var(--lh-normal) var(--font-sans); color: var(--text-tertiary); }
+.ds-ui      { font: var(--fw-medium) var(--fs-base)/var(--lh-normal) var(--font-sans); color: var(--text-primary); }
+.ds-ui-sm   { font: var(--fw-medium) var(--fs-sm)/var(--lh-normal) var(--font-sans); color: var(--text-primary); }
+.ds-label   { font: var(--fw-semibold) var(--fs-micro)/1 var(--font-sans); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--text-tertiary); }
+
+.ds-code    { font: var(--fw-regular) var(--fs-sm)/var(--lh-normal) var(--font-mono); color: var(--text-primary); }
+.ds-code-sm { font: var(--fw-regular) var(--fs-xs)/var(--lh-normal) var(--font-mono); color: var(--text-secondary); }
+.ds-kbd     { font: var(--fw-medium) var(--fs-2xs)/1 var(--font-mono); color: var(--text-secondary); padding: 2px 5px; background: var(--bg-raised); border: 1px solid var(--border-default); border-radius: var(--radius-xs); box-shadow: inset 0 -1px 0 var(--border-subtle); }
+
+.ds-gradient-text { background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }

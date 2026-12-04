@@ -1,0 +1,153 @@
+# ============================================================================
+# Nginx server block — serve static assets directly, reverse-proxy API
+# ============================================================================
+# M6 (2026-05-09): Move /dist/* and /static/* off the FastAPI ASGI path so
+# every JS/CSS/font request stops paying the Python interpreter tax.
+#
+# Layout assumption (matches scripts/_deploy.py + ecosystem.config.js):
+#   /opt/knowledge-map-agent/frontend/dist/      — Vite build output (index.html + hashed assets)
+#   /opt/knowledge-map-agent/backend/static/     — woff2 fonts replacing Google Fonts CDN
+#   FastAPI listens on 127.0.0.1:8001     — see ecosystem.config.js env.PORT
+#
+# IF YOUR DEPLOY DIRECTORY DIFFERS, edit the four `root` lines below
+# (search for "/opt/knowledge-map-agent").
+#
+# Why FastAPI's StaticFiles mounts stay in main.py:
+#   They serve as the dev fallback when nginx isn't running (uvicorn 直跑).
+#   In prod, nginx matches /dist/ and /static/ FIRST (^~ has highest precedence
+#   among prefix matches) so the FastAPI mounts are never reached. No code
+#   change required for this milestone.
+#
+# Why `root` (not `alias`):
+#   `root /A/B;` + `location /dist/` → request /dist/x.js maps to /A/B/dist/x.js
+#   (URL prefix preserved).  `alias` strips the prefix.
+#   `root` works with regex/nested locations without needing capture groups,
+#   which is the documented pitfall of `alias` inside `location ~`.
+#   Our directory layout already has /opt/.../frontend/dist/, so `root` =
+#   /opt/.../frontend matches naturally.
+# ============================================================================
+
+server {
+    listen 80;
+    # listen 443 ssl http2;   # 启用 https 时取消这行 + 配 ssl_certificate / ssl_certificate_key
+    server_name _;            # 改成实际域名, 默认 _ 接受所有 host
+
+    # ------------------------------------------------------------------------
+    # 全局安全头 — 所有响应 (静态 + API) 都加. FastAPI 的 security_headers
+    # middleware 只对 ASGI-served 响应生效, nginx 直接 serve 的静态文件不会经过
+    # FastAPI middleware, 所以这里必须重复一遍.
+    # 注意: nginx add_header 不从 outer location 继承到 inner, 所以静态 location
+    # 里也得重复. 这里 server-level 只是兜底 (走 / 反代到 FastAPI 时生效).
+    # ------------------------------------------------------------------------
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+    # 启用 https 时再加这一行:
+    # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # 大文件上传 (KB 上传 / evidence 报告下载)
+    client_max_body_size 100M;
+
+    # ------------------------------------------------------------------------
+    # /dist/ — Vite build output (frontend SPA)
+    #   request: GET /dist/assets/index-abc123.js
+    #   resolves to: /opt/knowledge-map-agent/frontend/dist/assets/index-abc123.js
+    # `^~` 让这个 prefix location 优先级高于任何 regex location, 命中后 nginx
+    # 不再去匹配 server-level 的 location /, 不会反代到 FastAPI.
+    # ------------------------------------------------------------------------
+    location ^~ /dist/ {
+        root /opt/knowledge-map-agent/frontend;
+
+        # /dist/assets/* — 文件名带 SHA hash, 1 年 immutable
+        # 嵌套 location 用 prefix `^~` 不用 regex, 避免 alias/root 的 capture 坑
+        location ^~ /dist/assets/ {
+            root /opt/knowledge-map-agent/frontend;
+            expires 1y;
+            add_header Cache-Control "public, max-age=31536000, immutable" always;
+            # iframe srcdoc origin=null 加载字体/图片需要 ACAO:*
+            add_header Access-Control-Allow-Origin "*" always;
+            add_header X-Content-Type-Options "nosniff" always;
+            try_files $uri =404;
+        }
+
+        # /dist/ 兜底 — 主要是 index.html 和 favicon.ico, 永远 revalidate
+        # (避免 Chrome 缓存住老 index.html, 引用了已删除 hash 的 chunk → 404 白屏)
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+        add_header Pragma "no-cache" always;
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+
+        # SPA 入口 — directory request /dist/ → /dist/index.html
+        # React Router 用 hash history (#/chat, #/login), 所以不需要把所有
+        # /dist/foo/bar 都 fallback 到 index.html. 这里只处理裸目录请求.
+        try_files $uri $uri/index.html =404;
+    }
+
+    # ------------------------------------------------------------------------
+    # /static/ — backend/static/fonts/*.woff2 (替代 Google Fonts CDN)
+    #   request: GET /static/fonts/Inter-400.woff2
+    #   resolves to: /opt/knowledge-map-agent/backend/static/fonts/Inter-400.woff2
+    # ------------------------------------------------------------------------
+    location ^~ /static/ {
+        root /opt/knowledge-map-agent/backend;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        # iframe srcdoc 加载字体时 origin=null, 必须 ACAO:* 否则 Chrome 拦下
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # ------------------------------------------------------------------------
+    # / — 根路径重定向到 SPA 入口 (跟 main.py:_root_redirect 行为一致)
+    # ------------------------------------------------------------------------
+    location = / {
+        return 307 /dist/;
+    }
+
+    # ------------------------------------------------------------------------
+    # 其他全部 — 反代到 FastAPI (/api/, /api/jobs/SSE, /api/chat/SSE 等)
+    # ------------------------------------------------------------------------
+    location / {
+        proxy_pass http://127.0.0.1:8001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # SSE 必备 — 否则 nginx 默认 buffer + gzip 会让 chat / job stream 累积几秒
+        # 才一次性 flush, 用户体验上像 "卡死 → 突然全部出来"
+        proxy_buffering off;
+        proxy_cache off;
+
+        # keep-alive 维持上游长连接, 减少 TCP 握手开销
+        # (当前架构不用 WebSocket. 未来加 ws 时改用 `map $http_upgrade $connection_upgrade`
+        # http-level + Upgrade/Connection $connection_upgrade location-level, 见 nginx wiki.)
+        proxy_set_header Connection "";
+
+        # 长 SSE / 大 KB upload 不要被 60s 默认超时杀掉
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+
+    # ------------------------------------------------------------------------
+    # gzip 静态资源 (nginx 默认不压 .js/.css, 必须显式开)
+    # ------------------------------------------------------------------------
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types
+        application/javascript
+        application/json
+        application/xml
+        text/css
+        text/plain
+        text/xml
+        image/svg+xml
+        font/woff2;
+    # JS bundle 通常已是 minified, gzip level 6 是 size/cpu 平衡点
+    gzip_comp_level 6;
+}

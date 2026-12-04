@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【系统名称】· API Documentation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1117;--sidebar:#161822;--card:#1a1d2e;--border:#2a2d3e;--text:#e2e8f0;--text2:#8892b0;--accent:#00d4aa;--get:#61affe;--post:#49cc90;--put:#fca130;--del:#f93e3e;--tag-bg:#232640;--code-bg:#0d0f18;--mono:'SF Mono','Fira Code','Consolas',monospace;--hover:rgba(0,212,170,.06);--topbar-bg:rgba(15,17,23,.95);--ai-color:#b48eff;--ai-bg:rgba(180,142,255,.1);--ai-border:rgba(180,142,255,.25);--script-color:#ffa94d;--script-bg:rgba(255,169,77,.1);--script-border:rgba(255,169,77,.25)}
+[data-theme="light"]{--bg:#f5f6f8;--sidebar:#fff;--card:#fff;--border:#e1e4e8;--text:#24292e;--text2:#586069;--accent:#0366d6;--get:#1a73e8;--post:#28a745;--put:#e36209;--del:#d73a49;--tag-bg:#eef1f5;--code-bg:#f6f8fa;--hover:rgba(3,102,214,.04);--topbar-bg:rgba(255,255,255,.95);--ai-color:#7c3aed;--ai-bg:rgba(124,58,237,.07);--ai-border:rgba(124,58,237,.2);--script-color:#c05621;--script-bg:rgba(192,86,33,.07);--script-border:rgba(192,86,33,.2)}
+[data-theme="light"] .prompt-box{background:#faf5ff;border-color:rgba(124,58,237,.2);color:#44337a}
+[data-theme="light"] .script-box{background:#fffbf0;border-color:rgba(192,86,33,.2);color:#744210}
+[data-theme="light"] .prompt-box .prompt-label{color:#7c3aed;border-color:rgba(124,58,237,.2)}
+[data-theme="light"] .script-box .prompt-label{color:#c05621;border-color:rgba(192,86,33,.2)}
+[data-theme="light"] .sidebar-header{background:linear-gradient(135deg,rgba(3,102,214,.06),rgba(40,167,69,.04))}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;display:flex;min-height:100vh}
+.sidebar{width:300px;background:var(--sidebar);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:10;transition:transform .3s}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.sidebar-header{padding:20px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(0,212,170,.08),rgba(97,175,254,.05))}
+.sidebar-header h2{font-size:15px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.sidebar-header .ver{font-size:11px;color:var(--text2);margin-top:4px}
+.sidebar-header .stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sidebar-header .stat{font-size:10px;padding:3px 8px;border-radius:10px;background:var(--tag-bg);color:var(--text2)}
+.sidebar-header .stat b{color:var(--accent)}
+.sidebar-header .stat.ai-stat b{color:var(--ai-color)}
+.sidebar-header .stat.sc-stat b{color:var(--script-color)}
+.sidebar-header .extra{font-size:10px;color:var(--text2);margin-top:6px;line-height:1.5}
+.sidebar-header .base-url{font-size:11px;color:var(--get);font-family:var(--mono);margin-top:8px;padding:6px 8px;background:var(--code-bg);border-radius:4px;word-break:break-all}
+.legend{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+.legend-dot.ai{background:var(--ai-color)}
+.legend-dot.sc{background:var(--script-color)}
+.nav-group{border-bottom:1px solid var(--border)}
+.nav-group-title{padding:10px 16px 6px;font-size:11px;letter-spacing:.5px;color:var(--text2);font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.nav-group-title:hover{color:var(--text)}
+.nav-group-title .cnt{font-size:9px;background:var(--tag-bg);padding:1px 6px;border-radius:8px;color:var(--accent)}
+.nav-group-title::after{content:'▾';font-size:10px;transition:transform .2s}
+.nav-group.collapsed .nav-group-title::after{transform:rotate(-90deg)}
+.nav-group.collapsed .nav-items{display:none}
+.nav-item{display:flex;align-items:center;gap:6px;padding:4px 16px 4px 22px;cursor:pointer;font-size:11px;color:var(--text2);transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item:hover{background:var(--hover);color:var(--text)}
+.nav-item.active{background:rgba(0,212,170,.1);color:var(--accent);border-right:2px solid var(--accent)}
+.nav-item .type-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.nav-item .type-dot.ai{background:var(--ai-color)}
+.nav-item .type-dot.script{background:var(--script-color)}
+.mb{font-size:8px;font-weight:700;font-family:var(--mono);padding:1px 4px;border-radius:2px;min-width:24px;text-align:center;flex-shrink:0}
+.mb.post{background:rgba(73,204,144,.12);color:var(--post)}
+.mb.get{background:rgba(97,175,254,.12);color:var(--get)}
+.type-badge{font-size:9px;font-weight:700;font-family:var(--mono);padding:2px 7px;border-radius:3px;letter-spacing:.4px;flex-shrink:0}
+.type-badge.ai{background:var(--ai-bg);color:var(--ai-color);border:1px solid var(--ai-border)}
+.type-badge.script{background:var(--script-bg);color:var(--script-color);border:1px solid var(--script-border)}
+.main{margin-left:300px;flex:1;padding:0}
+.topbar{position:sticky;top:0;z-index:5;background:var(--topbar-bg);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 28px;display:flex;align-items:center;justify-content:space-between}
+.topbar .title{font-size:13px;font-weight:600}
+.topbar .auth-badge{font-size:11px;color:var(--put);background:rgba(252,161,48,.1);padding:4px 10px;border-radius:4px;font-family:var(--mono)}
+.menu-btn{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer}
+.content{max-width:1200px;margin:0 auto;padding:20px 28px}
+.ep{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden;transition:box-shadow .2s}
+.ep:hover{box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.ep.ai-ep{border-left:3px solid var(--ai-color)}
+.ep.script-ep{border-left:3px solid var(--script-color)}
+.ep-h{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;user-select:none}
+.ep-h .m{font-size:10px;font-weight:700;font-family:var(--mono);padding:3px 8px;border-radius:4px;min-width:44px;text-align:center;flex-shrink:0}
+.ep-h .m.post{background:rgba(73,204,144,.12);color:var(--post);border:1px solid rgba(73,204,144,.2)}
+.ep-h .m.get{background:rgba(97,175,254,.12);color:var(--get);border:1px solid rgba(97,175,254,.2)}
+.ep-h .p{font-family:var(--mono);font-size:12px;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-h .d{font-size:11px;color:var(--text2);max-width:220px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-h .ch{color:var(--text2);font-size:11px;transition:transform .2s;margin-left:4px;flex-shrink:0}
+.ep.open .ep-h .ch{transform:rotate(180deg)}
+.ep-b{display:none;border-top:1px solid var(--border)}
+.ep.open .ep-b{display:block}
+.ep-inner{display:grid;grid-template-columns:1fr 1fr 1.4fr;min-height:240px}
+.pan{padding:14px;overflow-x:auto}
+.pan+.pan{border-left:1px solid var(--border)}
+.pan-t{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pan-t .dot{width:5px;height:5px;border-radius:50%}
+.pan-t .dot.inp{background:#61affe}
+.pan-t .dot.out{background:#49cc90}
+.pan-t .dot.rul{background:var(--ai-color)}
+.pan-t .dot.rul.sc{background:var(--script-color)}
+.ptbl{width:100%;border-collapse:collapse;font-size:12px}
+.ptbl th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--border);font-weight:600}
+.ptbl td{padding:5px 8px;border-bottom:1px solid rgba(42,45,62,.5);vertical-align:top}
+.pn{font-family:var(--mono);color:var(--accent);font-size:11px}
+.pn.out{color:var(--post)}
+.pt{font-family:var(--mono);font-size:10px;color:var(--get);background:rgba(97,175,254,.06);padding:1px 5px;border-radius:3px}
+.pr{font-size:9px;color:var(--del);font-weight:600}
+.po{font-size:9px;color:var(--text2)}
+.pd{font-size:11px;color:var(--text2);line-height:1.4}
+.prompt-box{background:rgba(180,142,255,.06);border:1px solid var(--ai-border);border-radius:6px;padding:12px 14px;font-size:11px;font-family:var(--mono);color:#d4bfff;line-height:1.7;white-space:pre-wrap;overflow-x:auto}
+.script-box{background:rgba(255,169,77,.05);border:1px solid var(--script-border);border-radius:6px;padding:12px 14px;font-size:11px;font-family:var(--mono);color:#ffd29e;line-height:1.7;white-space:pre-wrap;overflow-x:auto}
+.prompt-label{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--ai-color);border:1px solid var(--ai-border);border-radius:3px;padding:1px 6px;margin-bottom:8px;font-family:var(--mono)}
+.prompt-label.sc{color:var(--script-color);border-color:var(--script-border)}
+.rule-item{display:flex;gap:8px;margin-bottom:6px;font-size:11px;color:var(--text2);line-height:1.5}
+.rule-item .ri{flex-shrink:0;color:var(--script-color);font-weight:700;font-family:var(--mono)}
+.rule-item.datasrc{opacity:.75}
+.rule-item.datasrc .ri{color:#4ec9b0}
+.desc-box{background:rgba(0,212,170,.04);border:1px solid rgba(0,212,170,.1);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--text2);line-height:1.6;white-space:pre-wrap}
+.empty-note{color:var(--text2);font-size:11px;padding:6px;font-style:italic}
+.sec-div{padding:24px 0 12px;font-size:16px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:10px}
+.sec-div .icon{font-size:18px}
+.sec-div::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-div .cnt{font-size:11px;color:var(--accent);background:var(--tag-bg);padding:2px 8px;border-radius:10px;margin-left:4px}
+.info-banner{background:linear-gradient(135deg,rgba(0,212,170,.06),rgba(97,175,254,.04));border:1px solid rgba(0,212,170,.15);border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:12px;color:var(--text2);line-height:1.7}
+.info-banner code{background:var(--code-bg);padding:2px 6px;border-radius:3px;font-family:var(--mono);font-size:11px;color:var(--accent)}
+.info-banner strong{color:var(--text)}
+@media(max-width:960px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.ep-inner{grid-template-columns:1fr}.pan+.pan{border-left:none;border-top:1px solid var(--border)}}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9}
+.overlay.show{display:block}
+.theme-toggle{position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:20;transition:all .3s}
+.theme-toggle:hover{transform:scale(1.1)}
+.tpl-section{margin-bottom:32px}
+.tpl-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tpl-tag{font-size:10px;font-weight:700;font-family:var(--mono);padding:2px 8px;border-radius:3px;border:1px solid;letter-spacing:.4px}
+.tpl-note{font-size:11px;color:var(--text2);margin-bottom:10px;padding:6px 10px;background:var(--tag-bg);border-radius:4px}
+.tpl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+.tpl-table{width:100%;border-collapse:collapse;font-size:11px;min-width:700px}
+.tpl-table th{background:var(--tag-bg);padding:8px 12px;text-align:left;font-size:10px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap}
+.tpl-table th .field-key{display:block;font-family:var(--mono);font-size:9px;color:var(--accent);font-weight:400;margin-top:2px}
+.tpl-table td{padding:8px 12px;border-bottom:1px solid rgba(42,45,62,.4);vertical-align:top;color:var(--text);line-height:1.5}
+.tpl-table tr:last-child td{border-bottom:none}
+.tpl-table tr:hover td{background:var(--hover)}
+.col-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px}
+.col-api{margin-bottom:3px}
+.col-src-badge{font-size:9px;font-weight:700;font-family:var(--mono);padding:1px 5px;border-radius:2px;border:1px solid;letter-spacing:.3px;background:transparent}
+.col-field{font-size:10px;font-family:var(--mono);color:var(--text2);opacity:.7}
+.fill-cell{background:var(--code-bg)}
+.fill-zh{font-size:11px;color:var(--text2);line-height:1.6}
+[data-theme="light"] .fill-cell{background:#f8f9fb}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+<div class="overlay" id="ov" onclick="toggleSB()"></div>
+<aside class="sidebar" id="sb">
+<div class="sidebar-header">
+<h2 id="sidebar-title"></h2>
+<div class="ver" id="sidebar-ver"></div>
+<div class="stats" id="sidebar-stats"></div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot ai"></div>AI接口</div>
+  <div class="legend-item"><div class="legend-dot sc"></div>脚本接口</div>
+</div>
+<div class="extra" id="sidebar-extra"></div>
+<div class="base-url" id="sidebar-url"></div>
+</div>
+<div id="nav"></div>
+</aside>
+<div class="main">
+<div class="topbar">
+<button class="menu-btn" onclick="toggleSB()">☰</button>
+<div class="title" id="topbar-title"></div>
+<span class="auth-badge" id="topbar-auth"></span>
+</div>
+<div class="content" id="ct"></div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║                                                                      ║
+// ║   API 文档模板 · 使用说明                                            ║
+// ║                                                                      ║
+// ║   本文件只需修改三个数据区域：                                        ║
+// ║   ① CONFIG  —— 系统基本信息（第一个填写区）                          ║
+// ║   ② DATA    —— 所有接口定义（第二个填写区）                          ║
+// ║   ③ OUTPUT_TEMPLATES —— 期望输出表格结构（第三个填写区）             ║
+// ║                                                                      ║
+// ║   渲染引擎部分（最下方）无需修改。                                    ║
+// ║                                                                      ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+
+
+// ════════════════════════════════════════════════════════════════════════
+// ① CONFIG — 全局配置
+//
+//   控制页面标题、左侧栏信息、顶部 banner 说明区内容。
+//   所有字段支持 HTML 富文本（除 baseUrl / auth 外）。
+// ════════════════════════════════════════════════════════════════════════
+const CONFIG = {
+
+  // 系统名称：显示在左侧栏顶部和浏览器 tab 标题
+  // 示例："🎮 游戏趋势分析系统"
+  title: "【系统名称】",
+
+  // 版本说明：显示在系统名称下方，说明版本号或业务场景
+  // 示例："海外休闲益智榜单监测 · v1.0"
+  version: "【版本说明 · vX.X】",
+
+  // 左侧栏补充信息：显示在版本号下方，支持 HTML
+  // 示例："📊 数据源：点点数据 + 热云数据<br>📅 周期：每日监测 · 每周出报告"
+  extra: "【数据源 · 更新周期等补充说明，支持 HTML】",
+
+  // 接口 base URL：显示在左侧栏底部的蓝色代码块
+  // 示例："https://api.game-trend.internal"
+  baseUrl: "https://api.your-system.internal",
+
+  // 鉴权方式：显示在顶部导航栏右侧橙色标签
+  // 示例："🔒 Bearer {{token}}"
+  auth: "🔒 Bearer {{token}}",
+
+  // 顶部 banner：页面主内容区最顶部的说明卡片，支持完整 HTML
+  // 建议写：系统概述 + 执行顺序说明 + 字段约定 + 产品架构图 + 业务流程图
+  banner: `
+
+    【在此填写系统概述，1~3句话说明该系统做什么、解决什么问题。】<br><br>
+
+    <strong>核心执行顺序：</strong><br>
+    【在此填写接口执行的先后顺序，例如：
+    STEP 1 数据拉取（1.1）→ STEP 2 AI标注（1.2）→ STEP 3 过滤（1.3）→ ...】<br><br>
+
+    <strong>字段约定：</strong>
+    <code>【在此填写全局字段约定，例如：[0]=今天 [n-1]=第n天 · 切片[a:b]含a不含b】</code><br><br>
+
+    <span style="color:var(--ai-color);font-weight:600">■ AI接口</span>
+    【说明哪些场景用AI接口，例如：内容理解、类型标注、分析评估、报告生成】
+    &nbsp;|&nbsp;
+    <span style="color:var(--script-color);font-weight:600">■ 脚本接口</span>
+    【说明哪些场景用脚本接口，例如：数据拉取、量化筛选、规则过滤、数据聚合】<br><br>
+
+    <strong>产品架构图</strong>
+    <div id="arch-drop" style="margin-top:12px;background:#ffffff;border-radius:10px;padding:16px;overflow-x:auto;border:1px solid #d6d4cc;position:relative;"
+         ondragover="event.preventDefault();this.style.outline='2px dashed #00d4aa'"
+         ondragleave="this.style.outline=''"
+         ondrop="dropDiagram(event,'arch-drop')">
+      <div style="position:absolute;top:10px;right:12px;font-size:10px;color:#bbb;pointer-events:none">拖入 SVG 文件可替换</div>
+    <!--
+    ════════════════════════════════════════════════════════
+    产品架构图 — 画法规范（替换时参考）
+    ════════════════════════════════════════════════════════
+    用途：展示系统模块组成与数据流向，不体现时序
+    结构：最外层虚线大框 → 内部三列（数据源层 / 处理层 / 输出层）
+    颜色：数据源 gray · 脚本模块 teal · AI模块 purple · 输出 green
+    禁止：接口编号、字段名、判断条件、时序（那是业务流程图的内容）
+    替换方式：将画好的 SVG 文件直接拖入此区域即可自动替换
+    ════════════════════════════════════════════════════════
+    -->
+    <svg id="arch-svg" width="100%" viewBox="0 0 680 320" style="max-width:640px;display:block;margin:0 auto">
+    <defs><marker id="aarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <style>
+    .at{font:500 13px "Helvetica Neue",Arial,sans-serif}
+    .as{font:400 11px "Helvetica Neue",Arial,sans-serif;fill:#666}
+    .ah{font:600 12px "Helvetica Neue",Arial,sans-serif;fill:#888}
+    .al{stroke:#aaa;stroke-width:1.2;fill:none}
+    .ag{fill:#f0efea;stroke:#888780;stroke-width:1}.ag-t{fill:#2c2c2a}
+    .at2{fill:#c8f0e0;stroke:#0f6e56;stroke-width:1}.at2-t{fill:#085041}
+    .ap{fill:#e8e6fd;stroke:#534ab7;stroke-width:1}.ap-t{fill:#3c3489}
+    .agn{fill:#cfe89a;stroke:#3b6d11;stroke-width:1}.agn-t{fill:#27500a}
+    </style>
+    <rect x="10" y="10" width="660" height="300" rx="14" fill="none" stroke="#ccc" stroke-width="1.5" stroke-dasharray="7 4"/>
+    <text class="at ag-t" x="28" y="34">【系统名称】</text>
+    <text class="ah" x="95" y="58" text-anchor="middle">数据源层</text>
+    <text class="ah" x="340" y="58" text-anchor="middle">处理层</text>
+    <text class="ah" x="580" y="58" text-anchor="middle">输出层</text>
+    <line x1="205" y1="45" x2="205" y2="300" stroke="#ebebeb" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="468" y1="45" x2="468" y2="300" stroke="#ebebeb" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect class="ag" x="28" y="72" width="150" height="40" rx="8"/>
+    <text class="at ag-t" x="103" y="92" text-anchor="middle" dominant-baseline="central">【外部数据源A】</text>
+    <rect class="ag" x="28" y="126" width="150" height="40" rx="8"/>
+    <text class="at ag-t" x="103" y="146" text-anchor="middle" dominant-baseline="central">【外部数据源B】</text>
+    <rect class="ag" x="28" y="180" width="150" height="40" rx="8"/>
+    <text class="at ag-t" x="103" y="200" text-anchor="middle" dominant-baseline="central">【外部数据源C】</text>
+    <rect class="at2" x="222" y="72" width="228" height="40" rx="8"/>
+    <text class="at at2-t" x="336" y="85" text-anchor="middle" dominant-baseline="central">【脚本模块1】</text>
+    <text class="as" x="336" y="102" text-anchor="middle" dominant-baseline="central">数据拉取 / 规则过滤</text>
+    <rect class="ap" x="222" y="130" width="228" height="40" rx="8"/>
+    <text class="at ap-t" x="336" y="143" text-anchor="middle" dominant-baseline="central">【AI模块2】</text>
+    <text class="as" x="336" y="160" text-anchor="middle" dominant-baseline="central">内容理解 / 分析评估</text>
+    <rect class="at2" x="222" y="188" width="228" height="40" rx="8"/>
+    <text class="at at2-t" x="336" y="201" text-anchor="middle" dominant-baseline="central">【脚本模块3】</text>
+    <text class="as" x="336" y="218" text-anchor="middle" dominant-baseline="central">量化筛选 / 数据聚合</text>
+    <rect class="agn" x="484" y="100" width="170" height="40" rx="8"/>
+    <text class="at agn-t" x="569" y="113" text-anchor="middle" dominant-baseline="central">【输出形态A】</text>
+    <text class="as" x="569" y="130" text-anchor="middle" dominant-baseline="central">报告 / 表格 / 看板</text>
+    <rect class="agn" x="484" y="168" width="170" height="40" rx="8"/>
+    <text class="at agn-t" x="569" y="181" text-anchor="middle" dominant-baseline="central">【输出形态B】</text>
+    <text class="as" x="569" y="198" text-anchor="middle" dominant-baseline="central">接口返回 / JSON</text>
+    <line x1="178" y1="92" x2="220" y2="92" class="al" marker-end="url(#aarrow)"/>
+    <line x1="178" y1="146" x2="220" y2="150" class="al" marker-end="url(#aarrow)"/>
+    <line x1="178" y1="200" x2="220" y2="208" class="al" marker-end="url(#aarrow)"/>
+    <line x1="450" y1="120" x2="482" y2="120" class="al" marker-end="url(#aarrow)"/>
+    <line x1="450" y1="208" x2="482" y2="188" class="al" marker-end="url(#aarrow)"/>
+    </svg>
+    </div><br>
+
+    <strong>业务流程图</strong>
+    <div id="flow-drop" style="margin-top:12px;background:#ffffff;border-radius:10px;padding:16px;overflow-x:auto;border:1px solid #d6d4cc;position:relative;"
+         ondragover="event.preventDefault();this.style.outline='2px dashed #00d4aa'"
+         ondragleave="this.style.outline=''"
+         ondrop="dropDiagram(event,'flow-drop')">
+      <div style="position:absolute;top:10px;right:12px;font-size:10px;color:#bbb;pointer-events:none">拖入 SVG 文件可替换</div>
+    <!--
+    ════════════════════════════════════════════════════════
+    业务流程图 — 画法规范（替换时参考）
+    ════════════════════════════════════════════════════════
+    用途：数据从输入到输出的完整判断路径，含分支和终止
+    节点：圆角矩形=处理步骤 · 菱形=判断节点 · 小圆=开始/结束
+    箭头：满足→向下继续 · 不满足→向右弹出踢出节点
+    颜色：处理步骤 teal/purple · 判断菱形 淡黄填色+金色边框 · 通过 green · 踢出 coral
+    菱形画法：polygon points="cx,cy-h/2 cx+w/2,cy cx,cy+h/2 cx-w/2,cy"
+    替换方式：将画好的 SVG 文件直接拖入此区域即可自动替换
+    ════════════════════════════════════════════════════════
+    -->
+    <svg id="flow-svg" width="100%" viewBox="0 0 680 580" style="max-width:640px;display:block;margin:0 auto">
+    <defs><marker id="farrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <style>
+    .ft{font:500 13px "Helvetica Neue",Arial,sans-serif}
+    .fs{font:400 11px "Helvetica Neue",Arial,sans-serif;fill:#666}
+    .fl2{stroke:#aaa;stroke-width:1.5;fill:none}
+    .fg{fill:#f0efea;stroke:#888780;stroke-width:1}.fg-t{fill:#2c2c2a}
+    .ftl{fill:#c8f0e0;stroke:#0f6e56;stroke-width:1}.ftl-t{fill:#085041}
+    .fp{fill:#e8e6fd;stroke:#534ab7;stroke-width:1}.fp-t{fill:#3c3489}
+    .fgn{fill:#cfe89a;stroke:#3b6d11;stroke-width:1}.fgn-t{fill:#27500a}
+    .fc{fill:#fcc8b4;stroke:#993c1d;stroke-width:1}.fc-t{fill:#712b13}
+    .fd{fill:#fffce8;stroke:#c0a020;stroke-width:1.2}
+    </style>
+    <circle cx="340" cy="30" r="18" class="fg" stroke-width="1"/>
+    <text class="ft fg-t" x="340" y="30" text-anchor="middle" dominant-baseline="central">开始</text>
+    <line x1="340" y1="48" x2="340" y2="72" class="fl2" marker-end="url(#farrow)"/>
+    <rect class="ftl" x="220" y="72" width="240" height="50" rx="8"/>
+    <text class="ft ftl-t" x="340" y="90" text-anchor="middle" dominant-baseline="central">【步骤1 — 脚本接口】</text>
+    <text class="fs" x="340" y="108" text-anchor="middle" dominant-baseline="central">数据拉取 / 预处理</text>
+    <line x1="340" y1="122" x2="340" y2="152" class="fl2" marker-end="url(#farrow)"/>
+    <polygon points="340,152 435,197 340,242 245,197" class="fd"/>
+    <text class="ft" x="340" y="190" text-anchor="middle" dominant-baseline="central" style="fill:#5a4a00">【判断条件1】</text>
+    <text class="fs" x="340" y="208" text-anchor="middle" dominant-baseline="central">阈值 / 规则描述</text>
+    <line x1="435" y1="197" x2="510" y2="197" class="fl2" stroke-dasharray="4 3" marker-end="url(#farrow)"/>
+    <text class="fs" x="470" y="190" text-anchor="middle">否</text>
+    <rect class="fc" x="512" y="175" width="130" height="44" rx="8"/>
+    <text class="ft fc-t" x="577" y="197" text-anchor="middle" dominant-baseline="central">踢出 / 记录</text>
+    <line x1="340" y1="242" x2="340" y2="272" class="fl2" marker-end="url(#farrow)"/>
+    <text class="fs" x="352" y="260" style="fill:#555">是</text>
+    <rect class="fp" x="220" y="272" width="240" height="50" rx="8"/>
+    <text class="ft fp-t" x="340" y="290" text-anchor="middle" dominant-baseline="central">【步骤2 — AI 接口】</text>
+    <text class="fs" x="340" y="308" text-anchor="middle" dominant-baseline="central">分析 / 标注 / 评估</text>
+    <line x1="340" y1="322" x2="340" y2="352" class="fl2" marker-end="url(#farrow)"/>
+    <polygon points="340,352 435,397 340,442 245,397" class="fd"/>
+    <text class="ft" x="340" y="390" text-anchor="middle" dominant-baseline="central" style="fill:#5a4a00">【判断条件2】</text>
+    <text class="fs" x="340" y="408" text-anchor="middle" dominant-baseline="central">阈值 / 规则描述</text>
+    <line x1="435" y1="397" x2="510" y2="397" class="fl2" stroke-dasharray="4 3" marker-end="url(#farrow)"/>
+    <text class="fs" x="470" y="390" text-anchor="middle">否</text>
+    <rect class="fc" x="512" y="375" width="130" height="44" rx="8"/>
+    <text class="ft fc-t" x="577" y="397" text-anchor="middle" dominant-baseline="central">踢出 / 记录</text>
+    <line x1="340" y1="442" x2="340" y2="472" class="fl2" marker-end="url(#farrow)"/>
+    <text class="fs" x="352" y="460" style="fill:#555">是</text>
+    <rect class="fgn" x="220" y="472" width="240" height="50" rx="8"/>
+    <text class="ft fgn-t" x="340" y="490" text-anchor="middle" dominant-baseline="central">✓ 【最终输出结果】</text>
+    <text class="fs" x="340" y="508" text-anchor="middle" dominant-baseline="central">进入下一模块 / 写入报告</text>
+    <line x1="340" y1="522" x2="340" y2="548" class="fl2" marker-end="url(#farrow)"/>
+    <circle cx="340" cy="562" r="18" class="fg" stroke-width="1"/>
+    <text class="ft fg-t" x="340" y="562" text-anchor="middle" dominant-baseline="central">结束</text>
+    </svg>
+    </div>`
+
+};
+
+
+// ════════════════════════════════════════════════════════════════════════
+// ② DATA — 接口数据
+//
+//   数组结构：每个对象 = 一个模块（显示为一个章节）
+//   每个模块下有 endpoints 数组，每个元素 = 一个接口
+//
+//   模块字段：
+//     section  模块标题，格式建议"一、模块名"，显示在内容区和左侧导航
+//     icon     模块图标，一个 emoji，显示在标题前
+//     sdesc    模块简述，1~2句话，显示在章节标题下方的说明卡片
+//     endpoints 接口列表（见下方接口字段说明）
+//
+//   接口字段：
+//     id       接口编号，全局唯一，如"1.1" "2.3"，用于页面锚点跳转
+//     nm       接口中文名称，显示在接口行右侧
+//     mt       HTTP 方法，填 "GET" 或 "POST"（全大写）
+//     type     接口类型，填 "script"（脚本）或 "ai"（AI）
+//              · script → rules 区域渲染为橙色「SCRIPT RULES」代码框
+//              · ai     → rules 区域渲染为紫色「SYSTEM PROMPT」代码框
+//     path     接口路径，如 "/api/v1/charts/fetch"
+//     desc     接口功能说明，2~4句话，显示在展开后的顶部说明卡片
+//     inputs   输入字段数组（见 inputs 字段说明）
+//     rules    脚本规则（数组）或 AI prompt（字符串）
+//     outputs  输出字段数组（见 outputs 字段说明）
+//
+//   inputs / outputs 字段结构：
+//     n   字段名，支持点分层级如 "items[].app_id"
+//     t   类型，填 "string" "int" "float" "bool" "array" "object"
+//     r   是否必填，1=必填（显示红色"必填"标签），0=可选
+//     d   字段说明，建议在末尾用 · 📍来源：xxx 标注数据来源
+//
+//   rules 规则前缀约定（脚本接口）：
+//     "★硬性 "    → 强制执行规则，渲染时序号高亮（红色）
+//     "辅助 "      → 辅助逻辑，普通渲染
+//     "📍数据来源 " → 数据来源说明，渲染为青色低调样式
+// ════════════════════════════════════════════════════════════════════════
+const DATA = [
+
+  // ┌─────────────────────────────────────────────────────────────┐
+  // │  模块示例 — 复制此整块（从 { 到 },）添加新模块              │
+  // └─────────────────────────────────────────────────────────────┘
+  {
+    // 模块标题：左侧导航和内容区章节标题
+    // 建议格式："一、模块名称"（中文数字序号）
+    section: "一、【模块名称】",
+
+    // 模块图标：一个 emoji，显示在标题左侧
+    icon: "📊",
+
+    // 模块简述：1~2句话，说明本模块的职责范围和执行逻辑
+    sdesc: "【模块功能简述。说明该模块负责什么、输入什么数据、产出什么结果、与其他模块的关系。】",
+
+    endpoints: [
+
+      // ┌──────────────────────────────────────────────────────┐
+      // │  脚本接口示例 — 复制此整块添加新脚本接口             │
+      // └──────────────────────────────────────────────────────┘
+      {
+        // 接口编号：全局唯一，格式"模块序号.接口序号"，如 1.1 / 2.3
+        id: "1.1",
+
+        // 接口中文名：显示在接口行右侧，简洁描述接口动作
+        nm: "【接口名称，如：拉取榜单数据】",
+
+        // HTTP 方法：填 "GET" 或 "POST"（全大写）
+        mt: "POST",
+
+        // 接口类型：脚本接口填 "script"
+        type: "script",
+
+        // 接口路径：建议格式 /api/v版本号/模块/动作
+        path: "/api/v1/【模块】/【动作】",
+
+        // 接口说明：2~4句话，说明接口做什么、怎么做、输出什么
+        desc: "【接口功能说明。描述该接口的输入来源、处理逻辑、输出结果，以及与上下游接口的关系。】",
+
+        inputs: [
+          // 必填字段示例
+          // n: 字段名  t: 类型  r: 1=必填  d: 说明（末尾可加 · 📍来源：xxx）
+          { n:"param_required", t:"string", r:1, d:"【必填参数说明。说明该字段的含义、取值范围、来源接口。】" },
+
+          // 可选字段示例
+          { n:"param_optional", t:"int",    r:0, d:"【可选参数说明。说明默认值及不填时的行为。】" },
+
+          // 数组字段示例
+          { n:"items",          t:"array",  r:1, d:"【数组字段说明。说明数组元素的结构来源，如：来自 1.1 输出。】" },
+
+          // 带数据来源标注的字段示例
+          { n:"daily_data",     t:"array",  r:1, d:"【字段说明】 · 📍来源：【数据平台·具体页面·具体字段路径】" },
+        ],
+
+        rules: [
+          // 脚本规则：每条规则一个字符串，使用以下前缀区分类型：
+          //
+          //   "★硬性 "     → 必须执行的强制判断规则
+          //                   格式：★硬性 【判断条件】，【满足时的结果】
+          //
+          //   "辅助 "       → 非强制的辅助处理逻辑
+          //                   格式：辅助 【逻辑描述】
+          //
+          //   "📍数据来源 " → 字段取数路径说明
+          //                   格式：📍数据来源 【字段名】→ 【数据平台·页面·字段】
+
+          "★硬性 【判断条件描述】，满足则【执行结果】，不满足则【排除/报错/跳过】",
+          "★硬性 【第二条强制规则】",
+          "辅助 【辅助逻辑描述，说明边界处理或特殊情况】",
+          "📍数据来源 【字段名】→ 【数据平台·具体页面·具体字段】",
+          "📍数据来源 【字段名】→ 系统当日日期自动填入",
+        ],
+
+        outputs: [
+          // 普通输出字段
+          { n:"result_field",  t:"string", d:"【输出字段说明。描述该字段的含义和可能的取值。】" },
+
+          // 布尔类输出字段
+          { n:"is_something",  t:"bool",   d:"【布尔字段说明。说明 true/false 各自的含义和下游用途。】" },
+
+          // 数组子字段（用 items[]. 前缀表示数组元素的子字段）
+          { n:"items[].id",    t:"string", d:"【数组子字段说明】" },
+          { n:"items[].name",  t:"string", d:"【数组子字段说明】" },
+        ]
+      },
+
+
+      // ┌──────────────────────────────────────────────────────┐
+      // │  AI 接口示例 — 复制此整块添加新 AI 接口              │
+      // └──────────────────────────────────────────────────────┘
+      {
+        id:   "1.2",
+        nm:   "【AI接口名称，如：游戏类型 AI 标注】",
+        mt:   "POST",
+
+        // AI 接口填 "ai"，rules 区域会渲染为紫色 SYSTEM PROMPT 框
+        type: "ai",
+
+        path: "/api/v1/【模块】/【动作】",
+        desc: "【AI接口说明。描述 AI 处理的任务目标、输入内容、输出结果，以及为什么用 AI 而不用脚本。】",
+
+        inputs: [
+          { n:"text_input",    t:"string", r:1, d:"【输入文本说明，如：应用描述，最多2000字】 · 📍来源：【数据来源路径】" },
+          { n:"tags",          t:"array",  r:1, d:"【标签数组说明】 · 📍来源：【数据来源路径】" },
+          { n:"image_urls",    t:"array",  r:1, d:"【图片 URL 列表说明，说明用途】 · 📍来源：【数据来源路径】" },
+          { n:"optional_ctx",  t:"string", r:0, d:"【可选上下文字段，说明辅助作用】" },
+        ],
+
+        // AI 接口的 rules 填写完整 prompt，使用模板字面量（反引号包裹）
+        // 建议结构：角色设定 → 任务说明 → 分析步骤 → 输出格式 → 约束条件
+        rules: `【角色设定】
+你是一名【专业角色描述，如：休闲益智游戏玩法分析师】，
+擅长【能力描述，如：从文字描述、功能标签和截图中识别游戏核心玩法机制】。
+
+【任务说明】
+【描述 AI 需要完成的具体任务，1~3句话。】
+
+【分析步骤】
+1. 【第一步：先处理什么信息，得出什么结论】
+2. 【第二步：再处理什么信息，补充什么内容】
+3. 【第三步：综合判断，输出结论】
+
+【输出格式】
+严格返回 JSON，不包含任何多余文字：
+{
+  "field_a": "【字段说明】",
+  "field_b": 0.95,
+  "nested": {
+    "sub_field": "【嵌套字段说明】"
+  }
+}
+
+【约束条件】
+- 【约束1：格式约束，如：field_a 只能填以下值之一：xxx / yyy / zzz】
+- 【约束2：信息来源约束，如：不得凭名称推测，必须有文本或截图支撑】
+- 【约束3：置信度约束，如：信息不足时 confidence < 0.6，field_a 返回「待确认」】
+- 【约束4：其他重要约束】`,
+
+        outputs: [
+          { n:"field_a",          t:"string", d:"【输出字段A说明，包含可能的取值范围】" },
+          { n:"field_b",          t:"float",  d:"【置信度说明，如：0~1，低于0.6进入人工审核队列】" },
+          { n:"nested.sub_field", t:"string", d:"【嵌套字段说明】" },
+        ]
+      },
+
+    ] // endpoints 结束
+  }, // 模块结束
+
+
+  // ════════════════════════════════════════════════════════
+  // 在此粘贴更多模块（复制上方整个模块块）
+  // ════════════════════════════════════════════════════════
+
+];
+
+
+// ════════════════════════════════════════════════════════════════════════
+// ③ OUTPUT_TEMPLATES — 期望输出字段清单
+//
+//   描述系统最终产出物的字段结构，与产出格式无关。
+//   产出物可以是表格、报告、论文、JSON、卡片、看板等任意形态，
+//   但无论什么格式，每个输出字段都能映射到一个具体的接口和字段名。
+//
+//   每个对象 = 一个输出板块（一张表 / 一段报告 / 一个 JSON 结构 / 一个卡片区域）
+//
+//   板块字段：
+//     id        板块唯一 ID，如 "tpl-1"，用于锚点跳转
+//     title     板块标题，说明这组字段产出什么内容
+//     tag       左上角标签，简短分类标识
+//     tagColor  标签颜色，可填 CSS 变量或 hex
+//               常用：var(--accent) 青绿 / var(--ai-color) 紫 / var(--script-color) 橙
+//     note      板块说明：描述该输出的格式类型、排序规则、触发条件、与其他板块的关系
+//     cols      字段列表（每个对象定义一个输出字段，见下方说明）
+//
+//   cols 字段定义：
+//     name    字段显示名称（对应报告中的列名 / JSON 的 key / 报告段落标题等）
+//     field   接口输出的字段名，支持点分层级和数组语法，如：
+//               "app_name"              → 普通字段
+//               "items[].app_name"      → 数组子字段
+//               "highlights[]"          → 数组整体（展开为多行/多条）
+//               "trend_paragraphs[i].title" → 数组元素的子字段
+//     src     产出来源类型，填 "ai" 或 "script"（影响标签颜色）
+//     api     来源接口，格式"接口编号 接口名"，如 "1.2 玩法标注"
+//     zh      字段填写说明：描述该字段的内容格式、数据来源、特殊处理规则、
+//             以及在最终产出物中如何呈现（渲染为图表 / 直接填文字 / 拼接展示等）
+// ════════════════════════════════════════════════════════════════════════
+const OUTPUT_TEMPLATES = [
+
+  // ┌─────────────────────────────────────────────────────────────┐
+  // │  板块示例A：表格类输出                                      │
+  // │  复制此整块添加新输出板块                                   │
+  // └─────────────────────────────────────────────────────────────┘
+  {
+    id: "tpl-1",
+
+    // 板块标题：说明这组字段产出什么内容
+    // 示例："1. 近期上升产品表" / "1. 用户分析报告" / "1. 周度趋势摘要"
+    title: "1. 【板块名称】",
+
+    // 标签：简短分类标识，显示在标题左侧
+    tag: "【标签，如：上升产品 / 分析报告 / JSON输出】",
+
+    // 标签颜色
+    tagColor: "var(--accent)",
+
+    // 板块说明：描述该输出板块的格式类型和规则
+    // 示例（表格）："按 us_rank_now ASC 排列 · 与起量产品互斥 · 由 6.1 脚本聚合"
+    // 示例（报告））："AI 生成 · 3~5段结构化文字 · 每段含标题和正文"
+    // 示例（JSON）："接口直接返回 · 供前端渲染用"
+    note: "【板块说明：格式类型 · 排序或生成规则 · 触发条件 · 与其他板块的关系】",
+
+    cols: [
+      // 字段示例：脚本产出
+      {
+        name:  "【字段显示名，如：游戏名 / 标题 / 用户ID】",
+        field: "【接口输出的字段名，如：app_name / result.title / user_id】",
+        src:   "script",
+        api:   "1.1 【来源接口名称】",
+        zh:    "【说明该字段的内容格式和来源。如：应用名称，来自榜单页「应用」列。】"
+      },
+
+      // 字段示例：AI 产出
+      {
+        name:  "【字段显示名，如：产品信息 / 摘要 / 分析结论】",
+        field: "【字段名，如：highlights[] / summary / analysis.conclusion】",
+        src:   "ai",
+        api:   "1.2 【来源接口名称】",
+        zh:    "【说明 AI 产出内容的格式要求。如：2~4条 bullet，每条≤25字，直接填入此列。】"
+      },
+
+      // 字段示例：数组子字段（报告段落等）
+      {
+        name:  "【字段显示名，如：趋势标题 / 段落正文】",
+        field: "【字段名，如：paragraphs[i].title / paragraphs[i].content】",
+        src:   "ai",
+        api:   "6.2 【来源接口名称】",
+        zh:    "【说明数组元素的结构。如：每段含 title 和 content，直接渲染为报告正文。】"
+      },
+    ]
+  },
+
+
+  // ════════════════════════════════════════════════════════
+  // 在此粘贴更多输出板块（复制上方整个板块块）
+  //
+  // 不同格式的 note 写法参考：
+  //   表格类：  "按 xxx ASC 排列 · 由 6.1 脚本聚合 · 与 xxx 板块互斥"
+  //   报告类：  "AI 生成 · 3~5段结构化文字 · 每段含标题和正文 · 每周末触发"
+  //   JSON类：  "接口直接返回 · 供前端渲染 · 字段命名遵循 camelCase"
+  //   卡片类：  "单条产品详情 · 触发条件：命中上升产品筛选 · 含图文混排"
+  // ════════════════════════════════════════════════════════
+
+];
+
+
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  渲染引擎 — 无需修改以下任何内容                                    ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+function dropDiagram(e,id){
+  e.preventDefault();
+  document.getElementById(id).style.outline='';
+  const file=e.dataTransfer.files[0];
+  if(!file||!file.name.endsWith('.svg'))return;
+  const r=new FileReader();
+  r.onload=function(ev){
+    const wrap=document.getElementById(id);
+    const old=wrap.querySelector('svg');
+    if(old)old.remove();
+    const tmp=document.createElement('div');
+    tmp.innerHTML=ev.target.result;
+    const svg=tmp.querySelector('svg');
+    if(svg){svg.style.maxWidth='640px';svg.style.display='block';svg.style.margin='0 auto';wrap.appendChild(svg);}
+  };
+  r.readAsText(file);
+}
+function esc(s){return typeof s==='string'?s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):String(s)}
+let totalModules=DATA.length,totalEndpoints=DATA.reduce((s,g)=>s+g.endpoints.length,0),totalAI=DATA.reduce((s,g)=>s+g.endpoints.filter(e=>e.type==='ai').length,0),totalScript=DATA.reduce((s,g)=>s+g.endpoints.filter(e=>e.type==='script').length,0);
+document.getElementById('sidebar-title').innerHTML=CONFIG.title;
+document.getElementById('sidebar-ver').textContent=CONFIG.version;
+document.getElementById('sidebar-stats').innerHTML=`<span class="stat"><b>${totalModules}</b> 模块</span><span class="stat"><b>${totalEndpoints}</b> 接口</span><span class="stat ai-stat"><b>${totalAI}</b> AI</span><span class="stat sc-stat"><b>${totalScript}</b> 脚本</span>`;
+if(CONFIG.extra)document.getElementById('sidebar-extra').innerHTML=CONFIG.extra;
+document.getElementById('sidebar-url').textContent=CONFIG.baseUrl;
+document.getElementById('topbar-title').textContent=document.title;
+document.getElementById('topbar-auth').textContent=CONFIG.auth;
+let h='',nav='';
+if(CONFIG.banner)h+=`<div class="info-banner">${CONFIG.banner}</div>`;
+DATA.forEach((g,gi)=>{
+  const cnt=g.endpoints.length;
+  h+=`<div class="sec-div" id="s${gi}"><span class="icon">${g.icon}</span>${esc(g.section)}<span class="cnt">${cnt}</span></div>`;
+  if(g.sdesc)h+=`<div style="background:rgba(0,212,170,.04);border:1px solid rgba(0,212,170,.1);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.6">${esc(g.sdesc)}</div>`;
+  nav+=`<div class="nav-group"><div class="nav-group-title" onclick="this.parentElement.classList.toggle('collapsed')">${g.icon} ${esc(g.section)} <span class="cnt">${cnt}</span></div><div class="nav-items">`;
+  g.endpoints.forEach(e=>{
+    const mc=e.mt.toLowerCase(),isAI=e.type==='ai',tc=isAI?'ai':'script',tl=isAI?'AI接口':'脚本接口';
+    const ir=(e.inputs||[]).map(p=>`<tr><td><span class="pn">${esc(p.n)}</span></td><td><span class="pt">${esc(p.t)}</span></td><td>${p.r?'<span class="pr">必填</span>':'<span class="po">可选</span>'}</td><td><span class="pd">${esc(p.d)}</span></td></tr>`).join('');
+    const or=(e.outputs||[]).map(p=>`<tr><td><span class="pn out">${esc(p.n)}</span></td><td><span class="pt">${esc(p.t)}</span></td><td><span class="pd">${esc(p.d)}</span></td></tr>`).join('');
+    let rb='';
+    if(!e.rules||(Array.isArray(e.rules)&&!e.rules.length))rb=`<div class="empty-note">暂无业务规则</div>`;
+    else if(isAI)rb=`<div class="prompt-box"><div class="prompt-label">SYSTEM PROMPT</div>\n${esc(e.rules)}</div>`;
+    else if(Array.isArray(e.rules)){rb=`<div class="script-box"><div class="prompt-label sc">SCRIPT RULES</div>\n${e.rules.map((r,i)=>{const isDatasrc=r.startsWith('📍');const clean=r.replace(/^★硬性\s*/,'').replace(/^辅助\s*/,'');return`<div class="rule-item${isDatasrc?' datasrc':''}"><span class="ri">${isDatasrc?'📍':String(i+1).padStart(2,'0')}</span><span>${esc(isDatasrc?r.slice(2).trim():clean)}</span></div>`}).join('')}</div>`;}
+    else rb=`<div class="script-box"><div class="prompt-label sc">SCRIPT RULES</div>\n${esc(e.rules)}</div>`;
+    h+=`<div class="ep ${tc}-ep" id="${e.id}"><div class="ep-h" onclick="document.getElementById('${e.id}').classList.toggle('open')"><span class="m ${mc}">${e.mt}</span><span class="type-badge ${tc}">${tl}</span><span class="p">${esc(e.path)}</span><span class="d">${esc(e.nm)}</span><span class="ch">▼</span></div><div class="ep-b">${e.desc?`<div class="desc-box">${esc(e.desc)}</div>`:''}<div class="ep-inner"><div class="pan"><div class="pan-t"><span class="dot inp"></span>输入字段 Input</div>${ir?`<table class="ptbl"><thead><tr><th>字段名</th><th>类型</th><th></th><th>说明</th></tr></thead><tbody>${ir}</tbody></table>`:'<div class="empty-note">无输入字段</div>'}</div><div class="pan"><div class="pan-t"><span class="dot out"></span>输出字段 Output</div>${or?`<table class="ptbl"><thead><tr><th>字段名</th><th>类型</th><th>说明</th></tr></thead><tbody>${or}</tbody></table>`:'<div class="empty-note">无输出字段</div>'}</div><div class="pan"><div class="pan-t"><span class="dot rul ${isAI?'':'sc'}"></span>${isAI?'AI 提示词 Prompt':'脚本规则 Rules'}</div>${rb}</div></div></div></div>`;
+    nav+=`<div class="nav-item" onclick="goTo('${e.id}')"><span class="type-dot ${tc}"></span><span class="mb ${mc}">${e.mt}</span>${e.id} ${esc(e.nm)}</div>`;
+  });
+  nav+=`</div></div>`;
+});
+document.getElementById('ct').innerHTML=h;
+document.getElementById('nav').innerHTML=nav;
+(function(){
+  if(!OUTPUT_TEMPLATES||!OUTPUT_TEMPLATES.length)return;
+  let th=`<div class="sec-div" id="s-tpl"><span class="icon">📄</span>期望输出模版<span class="cnt">${OUTPUT_TEMPLATES.length}</span></div>`;
+  th+=`<div style="background:rgba(0,212,170,.04);border:1px solid rgba(0,212,170,.1);border-radius:6px;padding:10px 14px;margin-bottom:20px;font-size:12px;color:var(--text2);line-height:1.6">每张报告表格的标准列结构。列头标注字段名、来源接口、是 <span style="color:var(--ai-color);font-weight:600">AI接口</span> 还是 <span style="color:var(--script-color);font-weight:600">脚本接口</span> 产出。</div>`;
+  OUTPUT_TEMPLATES.forEach(tpl=>{
+    th+=`<div class="tpl-section" id="${tpl.id}">`;
+    th+=`<div class="tpl-header"><span class="tpl-tag" style="color:${tpl.tagColor};border-color:${tpl.tagColor};background:${tpl.tagColor}18">${tpl.tag}</span><span style="font-size:14px;font-weight:600;color:var(--text)">${esc(tpl.title)}</span></div>`;
+    th+=`<div class="tpl-note">${esc(tpl.note)}</div>`;
+    th+=`<div class="tpl-wrap"><table class="tpl-table"><thead><tr>`;
+    tpl.cols.forEach(col=>{
+      const sc=col.src==='ai'?'var(--ai-color)':'var(--script-color)',sl=col.src==='ai'?'AI':'脚本';
+      th+=`<th><div class="col-name">${esc(col.name)}</div><div class="col-api"><span class="col-src-badge" style="color:${sc};border-color:${sc}">${sl} ${esc(col.api)}</span></div><div class="col-field">${esc(col.field)}</div></th>`;
+    });
+    th+=`</tr></thead><tbody><tr>`;
+    tpl.cols.forEach(col=>{
+      const sc=col.src==='ai'?'var(--ai-color)':'var(--script-color)';
+      th+=`<td class="fill-cell" style="border-top:2px solid ${sc}22"><div class="fill-zh">${esc(col.zh)}</div></td>`;
+    });
+    th+=`</tr></tbody></table></div></div>`;
+  });
+  document.getElementById('ct').innerHTML+=th;
+  let tnav=`<div class="nav-group"><div class="nav-group-title" onclick="this.parentElement.classList.toggle('collapsed')">📄 期望输出模版 <span class="cnt">${OUTPUT_TEMPLATES.length}</span></div><div class="nav-items">`;
+  OUTPUT_TEMPLATES.forEach(tpl=>{tnav+=`<div class="nav-item" onclick="goTo('${tpl.id}')"><span class="type-dot" style="background:${tpl.tagColor}"></span>${esc(tpl.title)}</div>`;});
+  tnav+=`</div></div>`;
+  document.getElementById('nav').innerHTML+=tnav;
+})();
+function goTo(id){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(event&&event.currentTarget)event.currentTarget.classList.add('active');const el=document.getElementById(id);if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'start'});}if(window.innerWidth<=960)toggleSB();}
+function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('ov').classList.toggle('show');}
+function toggleTheme(){const html=document.documentElement,next=html.getAttribute('data-theme')==='light'?'dark':'light';html.setAttribute('data-theme',next);document.getElementById('themeBtn').textContent=next==='light'?'☀️':'🌙';try{localStorage.setItem('api-docs-theme',next);}catch(e){}}
+try{const s=localStorage.getItem('api-docs-theme');if(s==='light'){document.documentElement.setAttribute('data-theme','light');document.getElementById('themeBtn').textContent='☀️';}}catch(e){}
+</script>
+</body>
+</html>

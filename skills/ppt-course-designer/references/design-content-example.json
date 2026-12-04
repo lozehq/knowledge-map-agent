@@ -1,0 +1,153 @@
+{
+  "deck": {
+    "title": "智能体平台实战",
+    "author": "行知子",
+    "scene": "courseware_mode",
+    "style": "teaching_clear"
+  },
+  "pages": [
+    {
+      "page_id": "p01",
+      "page_type_hint": "cover",
+      "title": "智能体平台实战",
+      "subtitle": "从聊天对话到任务执行，AI落地的新时代",
+      "content": {
+        "author": "行知子",
+        "golden_sentence": ""
+      }
+    },
+    {
+      "page_id": "p02",
+      "page_type_hint": "toc",
+      "title": "课程目录",
+      "content": {
+        "bullets": [
+          "为什么要用智能体平台",
+          "智能体核心架构解析",
+          "构建智能体的三步法",
+          "从0到1实战演练"
+        ]
+      }
+    },
+    {
+      "page_id": "p03",
+      "page_type_hint": "chapter",
+      "title": "模块一",
+      "subtitle": "为什么要用智能体平台",
+      "content": {
+        "golden_sentence": ""
+      }
+    },
+    {
+      "page_id": "p04",
+      "page_type_hint": "three_points",
+      "title": "为什么要用智能体平台",
+      "subtitle": "从聊天对话到任务执行",
+      "content": {
+        "bullets": [
+          "对话式AI的局限：只能聊天，无法执行复杂任务",
+          "智能体的突破：能理解意图并调用工具完成任务",
+          "平台化的价值：降低开发门槛，加速AI应用落地"
+        ],
+        "golden_sentence": "AI的未来不是更会聊天，而是更会做事"
+      }
+    },
+    {
+      "page_id": "p05",
+      "page_type_hint": "definition",
+      "title": "什么是智能体",
+      "subtitle": "核心概念解析",
+      "content": {
+        "term": "智能体 (Agent)",
+        "definition": "能够感知环境、理解意图、自主决策并调用工具完成任务的AI系统。它不只是聊天机器人，而是一个具备记忆、规划和执行能力的数字员工。",
+        "notes": [
+          "与ChatBot的核心区别：ChatBot只能对话，Agent能执行",
+          "三大能力：感知(输入理解) + 决策(规划策略) + 执行(调用工具)"
+        ],
+        "golden_sentence": "智能体不是更聪明的ChatBot，而是能干活的数字员工"
+      }
+    },
+    {
+      "page_id": "p06",
+      "page_type_hint": "process",
+      "title": "构建智能体的三步法",
+      "content": {
+        "bullets": [
+          "定义目标：明确智能体要解决什么问题，为谁服务",
+          "搭建能力：配置工具、知识和记忆，让智能体具备执行力",
+          "测试迭代：持续优化提示词和工具配置，直到稳定运行"
+        ],
+        "golden_sentence": "好的智能体不是写出来的，是调出来的"
+      }
+    },
+    {
+      "page_id": "p07",
+      "page_type_hint": "comparison",
+      "title": "ChatBot vs Agent",
+      "content": {
+        "left": {
+          "title": "ChatBot",
+          "items": [
+            "只能对话，无法执行",
+            "单轮或简单多轮",
+            "无记忆和规划能力",
+            "依赖人工判断下一步"
+          ]
+        },
+        "right": {
+          "title": "Agent",
+          "items": [
+            "能对话也能执行任务",
+            "复杂多轮任务链",
+            "具备记忆和规划能力",
+            "自主决策调用工具"
+          ]
+        },
+        "golden_sentence": "从ChatBot到Agent，是从工具到员工的跨越"
+      }
+    },
+    {
+      "page_id": "p08",
+      "page_type_hint": "data_highlight",
+      "title": "平台核心数据",
+      "content": {
+        "data": [
+          {"number": "98%", "unit": "准确率", "label": "意图识别准确率"},
+          {"number": "3.2x", "unit": "效率提升", "label": "任务处理速度"},
+          {"number": "50+", "unit": "应用场景", "label": "已覆盖场景数"}
+        ],
+        "golden_sentence": "数据不是终点，是智能体迭代的起点"
+      }
+    },
+    {
+      "page_id": "p09",
+      "page_type_hint": "quote",
+      "title": "",
+      "content": {
+        "golden_sentence": "AI不会替代人，但会用AI的人会替代不会用的人",
+        "attribution": "—— 智能体平台实战"
+      }
+    },
+    {
+      "page_id": "p10",
+      "page_type_hint": "summary",
+      "title": "课程总结",
+      "content": {
+        "bullets": [
+          "智能体 = 感知 + 决策 + 执行",
+          "构建三步法：定义目标 - 搭建能力 - 测试迭代",
+          "从ChatBot到Agent，核心是自主执行能力",
+          "平台化是AI应用落地的关键路径"
+        ],
+        "golden_sentence": "掌握智能体，就是掌握AI时代的生产力"
+      }
+    },
+    {
+      "page_id": "p11",
+      "page_type_hint": "closing",
+      "title": "Thank You",
+      "subtitle": "行知子 | 智能体平台实战",
+      "content": {}
+    }
+  ]
+}

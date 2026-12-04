@@ -1,0 +1,579 @@
+{
+  "companyName": "Knowledge Map Open Source",
+  "companyNameEn": "",
+  "tags": [
+    "工业互联网",
+    "物联网",
+    "人工智能",
+    "科技推广和应用服务业"
+  ],
+  "stats": [
+    {
+      "value": "410万(元)",
+      "label": "注册资本"
+    },
+    {
+      "value": "2024年09月",
+      "label": "成立时间"
+    },
+    {
+      "value": "经查询未公开披露",
+      "label": "员工人数"
+    },
+    {
+      "value": "非公开披露",
+      "label": "年营收"
+    }
+  ],
+  "financialTrends": {
+    "unit": "亿元",
+    "years": [
+      "2022",
+      "2023",
+      "2024"
+    ],
+    "revenue": [
+      null,
+      null,
+      null
+    ],
+    "netProfit": [
+      null,
+      null,
+      null
+    ],
+    "totalAssets": [
+      null,
+      null,
+      null
+    ],
+    "totalLiabilities": [
+      null,
+      null,
+      null
+    ],
+    "debtRatio": [
+      null,
+      null,
+      null
+    ]
+  },
+  "cards": [
+    {
+      "id": "basic",
+      "name": "📋 工商基本信息",
+      "rows": [
+        {
+          "label": "统一社会信用代码",
+          "value": "91430104MADXMX5H1D"
+        },
+        {
+          "label": "法定代表人",
+          "value": "黄飞扬"
+        },
+        {
+          "label": "企业类型",
+          "value": "有限责任公司(自然人投资或控股)"
+        },
+        {
+          "label": "注册地址",
+          "value": "湖南湘江新区东方红街道汇智北路116号长沙智谷产业园T02栋1102"
+        },
+        {
+          "label": "成立日期",
+          "value": "2024-09-10"
+        },
+        {
+          "label": "经营状态",
+          "value": "开业"
+        },
+        {
+          "label": "核准日期",
+          "value": "2024-09-10"
+        }
+      ]
+    },
+    {
+      "id": "capital",
+      "name": "💰 资本与股权",
+      "rows": [
+        {
+          "label": "注册资本",
+          "value": "410万元"
+        },
+        {
+          "label": "实缴资本",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "控股股东",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "持股比例",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "最终受益人",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "股权穿透层级",
+          "value": "穿透信息待工商档案调取"
+        }
+      ]
+    },
+    {
+      "id": "management",
+      "name": "👔 管理团队",
+      "rows": [
+        {
+          "label": "董事长",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "总经理/CEO",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "监事",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "董事会成员",
+          "value": "经查询未公开披露"
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "name": "🏭 经营信息",
+      "rows": [
+        {
+          "label": "主营业务",
+          "value": "物联网技术服务、人工智能应用软件开发、工业互联网数据服务（公司声称，未独立验证）"
+        },
+        {
+          "label": "经营范围",
+          "value": "物联网技术服务;物联网应用服务;工业互联网数据服务;人工智能应用软件开发;人工智能硬件销售;安全咨询服务等"
+        },
+        {
+          "label": "行业分类",
+          "value": "科学研究和技术服务业—科技推广和应用服务业"
+        },
+        {
+          "label": "纳税人资质",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "进出口资质",
+          "value": "经查询未公开披露"
+        }
+      ]
+    },
+    {
+      "id": "ip",
+      "name": "💡 知识产权",
+      "rows": [
+        {
+          "label": "商标注册",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "专利授权",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "软件著作权",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "域名备案",
+          "value": "经查询未公开披露"
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "name": "⚠️ 风险合规",
+      "rows": [
+        {
+          "label": "司法案件",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "行政处罚",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "失信被执行",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "经营异常",
+          "value": "经查询未公开披露"
+        },
+        {
+          "label": "股权冻结",
+          "value": "经查询未公开披露"
+        }
+      ]
+    }
+  ],
+  "equityGraph": {
+    "nodes": [
+      {
+        "id": "root",
+        "name": "Knowledge Map Open Source",
+        "type": "target",
+        "level": 0
+      }
+    ],
+    "edges": []
+  },
+  "orgTree": {
+    "name": "Knowledge Map Open Source"
+  },
+  "workflow": [
+    {
+      "step": "1",
+      "title": "工商档案调取",
+      "desc": "⭐⭐⭐ 凭统一社会信用代码 91430104MADXMX5H1D 在 gsxt.gov.cn 调取工商档案，核验注册资本实缴、股权结构、董事监事名单（免费）"
+    },
+    {
+      "step": "2",
+      "title": "知识产权核验",
+      "desc": "⭐⭐ 登录中国专利公布公告系统与商标局官网，输入公司全称检索专利、商标、软著登记（免费）"
+    },
+    {
+      "step": "3",
+      "title": "风险合规审查",
+      "desc": "⭐⭐ 在中国裁判文书网、信用中国、执行信息公开网检索公司名及法人姓名，核查司法案件、行政处罚、被执行信息（免费）"
+    },
+    {
+      "step": "4",
+      "title": "财务数据获取",
+      "desc": "⭐ 如属非公开主体，需向公司索取近三年审计报告或由第三方征信付费调取"
+    },
+    {
+      "step": "5",
+      "title": "实地访谈",
+      "desc": "⭐ 赴注册地湖南湘江新区长沙智谷产业园 T02栋1102 核实办公场所真实性与规模"
+    },
+    {
+      "step": "6",
+      "title": "政策资质核实",
+      "desc": "⭐ 如公司声称“工信部认证/示范项目”，致电工信部相关司局或登录官网公示名单核实（免费电话核实）"
+    }
+  ],
+  "cloudWords": [
+    {
+      "text": "物联网",
+      "size": 4
+    },
+    {
+      "text": "人工智能",
+      "size": 4
+    },
+    {
+      "text": "工业互联网",
+      "size": 3
+    },
+    {
+      "text": "技术服务",
+      "size": 3
+    },
+    {
+      "text": "软件开发",
+      "size": 3
+    },
+    {
+      "text": "安全咨询",
+      "size": 2
+    },
+    {
+      "text": "湘江新区",
+      "size": 2
+    },
+    {
+      "text": "初创企业",
+      "size": 1
+    },
+    {
+      "text": "信息未披露",
+      "size": 1
+    },
+    {
+      "text": "注册资本410万",
+      "size": 2
+    },
+    {
+      "text": "科技推广",
+      "size": 2
+    },
+    {
+      "text": "智能硬件",
+      "size": 1
+    },
+    {
+      "text": "数字经济",
+      "size": 2
+    },
+    {
+      "text": "2024年成立",
+      "size": 1
+    }
+  ],
+  "summary": "Knowledge Map Open Source定位为“物联网+AI”技术服务商，聚焦工业互联网与人工智能应用。商业模式：物联网平台开发→AI算法赋能→企业数据服务→软硬件一体化解决方案。关键风险：①成立未满2年，规模与声量反差；②工商核心股权结构未公开披露；③知识产权与财务数据缺失。可信度声明：统一社会信用代码、法定代表人已在爱企查完整披露；股权结构、财务及知识产权需gsxt.gov.cn和官方系统核验，本报告基于公开信息，未独立验证公司声称内容。",
+  "reportMeta": {
+    "reportNo": "DD-CSXSJ-001",
+    "scope": "公开信息",
+    "warnings": [
+      "工商核心数据公开未披露",
+      "成立未满2年",
+      "知识产权与财务信息缺失"
+    ]
+  },
+  "credibilityNote": "统一社会信用代码、法定代表人、注册资本已通过爱企查公开渠道确认；股权结构、实缴资本、高管名单、知识产权、财务状况在公开渠道未获完整披露，须登录国家企业信用信息公示系统(gsxt.gov.cn)调取工商档案、中国专利公布公告系统、信用中国等官方渠道核验。本报告未覆盖非公开财务及合同信息，请结合实地访谈与第三方审计补充。",
+  "businessCores": [
+    {
+      "id": "core1",
+      "title": "物联网技术服务",
+      "desc": "提供物联网平台搭建、边缘计算、设备接入与运维，面向工业场景实现数据采集与远程控制（公司官网/工商经营范围）",
+      "sourceRef": "来源02"
+    },
+    {
+      "id": "core2",
+      "title": "人工智能应用开发",
+      "desc": "开发AI算法模型与行业智能体，用于预测性维护、质量检测、智能决策支持（公司经营范围所述 AI 相关条目）",
+      "sourceRef": "来源02"
+    },
+    {
+      "id": "core3",
+      "title": "工业互联网数据服务",
+      "desc": "通过数据治理、可视化与大数据分析，为客户提供生产优化、能耗管理等增值数据服务",
+      "sourceRef": "来源02"
+    },
+    {
+      "id": "core4",
+      "title": "智能硬件销售",
+      "desc": "集成自研或第三方AI硬件模组，与软件平台打包销售，形成软硬一体解决方案",
+      "sourceRef": "公司声称"
+    }
+  ],
+  "claimedNetwork": {
+    "nodes": [
+      {
+        "id": "self",
+        "name": "Knowledge Map Open Source",
+        "type": "self",
+        "desc": "主体公司"
+      },
+      {
+        "id": "policy1",
+        "name": "工信部AI+行动",
+        "type": "policy_tag",
+        "desc": "公司经营范围提及人工智能行业应用等，与政策导向呼应"
+      }
+    ],
+    "edges": []
+  },
+  "timeline": [
+    {
+      "date": "2024-09",
+      "title": "公司成立",
+      "desc": "经长沙市市场监督管理局核准成立，注册资本410万元，法定代表人为黄飞扬",
+      "isClaim": false,
+      "sourceRef": "来源02"
+    }
+  ],
+  "riskMatrix": [
+    {
+      "level": "medium",
+      "category": "信息透明度",
+      "title": "股权结构缺失",
+      "detail": "公开渠道未披露股东及持股比例，需通过工商档案获取"
+    },
+    {
+      "level": "medium",
+      "category": "规模反差",
+      "title": "成立时间短",
+      "detail": "2024年9月成立，尚未满2年，与宏大业务描述存在反差"
+    },
+    {
+      "level": "baseline",
+      "category": "运营基线",
+      "title": "工商状态正常",
+      "detail": "目前经营状态为开业，无公开异常名录或处罚记录"
+    }
+  ],
+  "newsList": [],
+  "sources": [
+    {
+      "tool": "aiqicha_lookup",
+      "title": "Knowledge Map Open Source工商信息",
+      "url": "",
+      "category": "工商"
+    }
+  ],
+  "sourceAudit": {
+    "summary": {
+      "totalFields": 8,
+      "verifiedFields": 4,
+      "conflictFields": 0,
+      "lowConfidenceFields": 4
+    },
+    "fields": [
+      {
+        "field": "unifiedCode",
+        "label": "统一社会信用代码",
+        "value": "91430104MADXMX5H1D",
+        "confidence": "high",
+        "status": "verified",
+        "evidence": [
+          {
+            "id": null,
+            "tool": "aiqicha_lookup",
+            "title": "Knowledge Map Open Source工商信息",
+            "url": "",
+            "category": "工商",
+            "query": ""
+          },
+          {
+            "id": 729,
+            "tool": "aiqicha_lookup",
+            "title": "爱企查工商信息: Knowledge Map Open Source",
+            "url": "",
+            "category": "",
+            "query": "Knowledge Map Open Source"
+          }
+        ],
+        "conflicts": []
+      },
+      {
+        "field": "legalPerson",
+        "label": "法定代表人",
+        "value": "黄飞扬",
+        "confidence": "high",
+        "status": "verified",
+        "evidence": [
+          {
+            "id": null,
+            "tool": "aiqicha_lookup",
+            "title": "Knowledge Map Open Source工商信息",
+            "url": "",
+            "category": "工商",
+            "query": ""
+          },
+          {
+            "id": 729,
+            "tool": "aiqicha_lookup",
+            "title": "爱企查工商信息: Knowledge Map Open Source",
+            "url": "",
+            "category": "",
+            "query": "Knowledge Map Open Source"
+          }
+        ],
+        "conflicts": []
+      },
+      {
+        "field": "regCapital",
+        "label": "注册资本",
+        "value": "410万元",
+        "confidence": "high",
+        "status": "verified",
+        "evidence": [
+          {
+            "id": null,
+            "tool": "aiqicha_lookup",
+            "title": "Knowledge Map Open Source工商信息",
+            "url": "",
+            "category": "工商",
+            "query": ""
+          },
+          {
+            "id": 729,
+            "tool": "aiqicha_lookup",
+            "title": "爱企查工商信息: Knowledge Map Open Source",
+            "url": "",
+            "category": "",
+            "query": "Knowledge Map Open Source"
+          }
+        ],
+        "conflicts": []
+      },
+      {
+        "field": "equity",
+        "label": "股权结构",
+        "value": "经查询未公开披露",
+        "confidence": "low",
+        "status": "undisclosed",
+        "evidence": [],
+        "conflicts": []
+      },
+      {
+        "field": "management",
+        "label": "管理团队",
+        "value": "经查询未公开披露",
+        "confidence": "low",
+        "status": "undisclosed",
+        "evidence": [
+          {
+            "id": 729,
+            "tool": "aiqicha_lookup",
+            "title": "爱企查工商信息: Knowledge Map Open Source",
+            "url": "",
+            "category": "",
+            "query": "Knowledge Map Open Source"
+          }
+        ],
+        "conflicts": []
+      },
+      {
+        "field": "ip",
+        "label": "知识产权",
+        "value": "经查询未公开披露",
+        "confidence": "low",
+        "status": "undisclosed",
+        "evidence": [
+          {
+            "id": 729,
+            "tool": "aiqicha_lookup",
+            "title": "爱企查工商信息: Knowledge Map Open Source",
+            "url": "",
+            "category": "",
+            "query": "Knowledge Map Open Source"
+          }
+        ],
+        "conflicts": []
+      },
+      {
+        "field": "risk",
+        "label": "风险合规",
+        "value": "未发现司法案件、行政处罚、经营异常记录",
+        "confidence": "medium",
+        "status": "verified",
+        "evidence": [
+          {
+            "id": null,
+            "tool": "aiqicha_lookup",
+            "title": "Knowledge Map Open Source工商信息",
+            "url": "",
+            "category": "工商",
+            "query": ""
+          }
+        ],
+        "conflicts": []
+      },
+      {
+        "field": "news",
+        "label": "新闻动态",
+        "value": "经查询未公开披露",
+        "confidence": "low",
+        "status": "undisclosed",
+        "evidence": [],
+        "conflicts": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "km-chat-frontend",
+  "private": true,
+  "version": "2.0.0-redesign",
+  "type": "module",
+  "description": "新视界 Agent 前端 — React + Vite 重构 (基于 ai-remix 设计包)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "node --test test/*.mjs",
+    "lint:strict": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "lint:legacy": "node scripts/lint.mjs"
+  },
+  "dependencies": {
+    "@sigma/edge-curve": "^3.1.0",
+    "axios": "^1.7.7",
+    "dompurify": "^3.4.2",
+    "exceljs": "^4.4.0",
+    "graphology": "^0.26.0",
+    "graphology-communities-louvain": "^2.0.2",
+    "graphology-layout-forceatlas2": "^0.10.1",
+    "graphology-layout-noverlap": "^0.4.2",
+    "mammoth": "^1.12.0",
+    "marked": "^18.0.3",
+    "pdfjs-dist": "^5.7.284",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.0",
+    "sigma": "^3.0.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.15.0",
+    "vite": "^5.4.10"
+  }
+}

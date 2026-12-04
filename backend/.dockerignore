@@ -1,0 +1,53 @@
+# ──────────────────────────────────────────────────────────────────────
+# backend/.dockerignore — 2026-05-06 P1-1
+#
+# 当前项目主应用通过 pm2 (ecosystem.config.js) 部署, 不走 Docker.
+# 此文件是 future-proofing: 一旦将来给 backend/ 加 Dockerfile 或 CI
+# 镜像构建, 这里的模式自动生效, 防止把 38+ 个 `_*.py` 临时调试脚本和
+# 诊断 dump 文件打进生产镜像。
+#
+# 模式跟根 .gitignore (line 149: backend/_diag_*.txt; line 165: _*.log)
+# 已有的 "underscore 前缀 = 临时" 约定保持一致, 只是把 `.py` 自身也覆盖了。
+# ──────────────────────────────────────────────────────────────────────
+
+# 临时调试 / 审计 / 诊断 Python 脚本 (38+ 个: _audit_*, _check_*, _diag_*,
+# _dump_*, _list_*, _poll_*, _probe_*, _run_*, _test_*, _verify_*)
+# 跑 backend/.venv/Scripts/python.exe _xxx.py 即可在本地审计, 不进生产。
+_*.py
+
+# 同模式下的 ad-hoc 调试脚本 (无 underscore 前缀但显然是 dev-only)
+debug_*.py
+
+# 调试输出 dump (诊断脚本写出的临时文件)
+_*.txt
+_*.json
+
+# Python 缓存 / 虚拟环境 / 测试 cache
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 本地开发产物
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+.env
+.env.*
+!.env.example
+
+# 浏览器 / 反爬 profile (80M+ runtime 数据, 由 fetch_url 工具自动重建)
+fetch_browser_data/
+patchright_profile/
+qcc_user_data/
+
+# 子目录 .git / 编辑器元数据
+.git/
+.idea/
+.vscode/

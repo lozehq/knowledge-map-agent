@@ -1,0 +1,47 @@
+{
+  "id": 42,
+  "title": "AI 政策研究",
+  "messages": [
+    {
+      "id": 1001,
+      "role": "assistant",
+      "content": "已完成政策检索与摘要。",
+      "reasoningContent": "先搜索政策，再读取来源并总结。",
+      "time": "2026-05-19T10:00:00",
+      "tokensUsed": 142,
+      "tokens_used": 142,
+      "usage": {
+        "prompt_tokens": 100,
+        "completion_tokens": 42,
+        "total_tokens": 142,
+        "reasoning_tokens": 9,
+        "model": "qwen-plus",
+        "source_idx": 1,
+        "total_latency_ms": 3200
+      },
+      "toolCalls": [
+        {
+          "id": "call-1",
+          "name": "web_search",
+          "args": { "query": "湖南 AI 政策" },
+          "ok": true,
+          "result": {
+            "results": [
+              {
+                "title": "政策原文",
+                "url": "https://example.gov.cn/policy/a",
+                "snippet": "湖南省人工智能政策摘要"
+              }
+            ]
+          },
+          "error": null
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "files": [
+        { "type": "text", "name": "需求.txt", "text": "请分析湖南 AI 政策" }
+      ]
+    }
+  ]
+}
